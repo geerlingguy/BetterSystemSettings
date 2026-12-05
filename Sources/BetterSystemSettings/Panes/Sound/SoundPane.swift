@@ -37,7 +37,7 @@ struct SoundPane: View {
                         refresh += 1
                     }
                 ))
-                level("Balance", Audio.balance, input: false, low: "Left", high: "Right")
+                balance
             }
             Section("Input") {
                 devicePicker("Input device", input: true)
@@ -58,7 +58,17 @@ struct SoundPane: View {
         .onReceive(timer) { _ in refresh += 1 }
     }
 
+    @ViewBuilder
     private func devicePicker(_ title: String, input: Bool) -> some View {
+        let devices = Audio.devices(input: input)
+        if devices.isEmpty {
+            LabeledContent(title, value: "None")
+        } else {
+            devicePicker(title, devices, input: input)
+        }
+    }
+
+    private func devicePicker(_ title: String, _ devices: [AudioDevice], input: Bool) -> some View {
         Picker(title, selection: Binding(
             get: { Audio.defaultDevice(input: input) },
             set: {
@@ -66,7 +76,7 @@ struct SoundPane: View {
                 refresh += 1
             }
         )) {
-            ForEach(Audio.devices(input: input)) { Text($0.name).tag($0.id) }
+            ForEach(devices) { Text($0.name).tag($0.id) }
         }
     }
 
@@ -90,6 +100,33 @@ struct SoundPane: View {
             Text(high)
         }
         .disabled(!Audio.has(device, selector, scope))
+    }
+
+    // Mono outputs have no balance, so the slider rests at the center and is disabled.
+    private var balance: some View {
+        let device = Audio.defaultDevice(input: false)
+        let scope = Audio.scope(input: false)
+        let available = Audio.has(device, Audio.balance, scope)
+        return LabeledContent("Balance") {
+            HStack {
+                Text("Left")
+                Slider(value: Binding<Double>(
+                    get: { available ? Double(Audio.get(device, Audio.balance, scope, default: Float32(0.5))) : 0.5 },
+                    set: {
+                        // Snaps to the center when close to it.
+                        Audio.set(device, Audio.balance, scope, Float32(abs($0 - 0.5) < 0.03 ? 0.5 : $0))
+                        refresh += 1
+                    }
+                ), in: 0...1)
+                .labelsHidden()
+                // Center mark, drawn behind the track.
+                .background { Rectangle().fill(.secondary).frame(width: 2, height: 14) }
+                Text("Right")
+            }
+            .foregroundStyle(.secondary)
+            .font(.callout)
+        }
+        .disabled(!available)
     }
 
     private var alertSound: Binding<String> {
