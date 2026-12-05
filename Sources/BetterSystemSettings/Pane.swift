@@ -20,7 +20,11 @@ struct Pane: Identifiable {
     var content: (() -> AnyView)? = nil
 
     func matches(_ query: String) -> Bool {
+        titleMatches(query) || searchTerms.contains { $0.localizedCaseInsensitiveContains(query) }
+    }
+
+    // Title matches rank above matches on the settings inside the pane.
+    func titleMatches(_ query: String) -> Bool {
         title.localizedCaseInsensitiveContains(query)
-            || searchTerms.contains { $0.localizedCaseInsensitiveContains(query) }
     }
 }

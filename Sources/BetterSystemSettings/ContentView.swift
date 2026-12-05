@@ -49,18 +49,21 @@ struct ContentView: View {
         // Searching from inside a pane goes back to the grid.
         .onChange(of: query) {
             if !query.isEmpty { go(to: nil) }
-            // Title matches win over search-term matches.
-            selection = (allPanes.first { $0.title.localizedCaseInsensitiveContains(query) }
-                ?? allPanes.first { $0.matches(query) })?.id
+            selection = matches.first?.id
         }
     }
 
-    // Steps through the matches in grid order, wrapping at the ends.
+    // Title matches first, then matches on a pane's settings, each in grid order.
+    private var matches: [Pane] {
+        allPanes.filter { $0.titleMatches(query) } + allPanes.filter { $0.matches(query) && !$0.titleMatches(query) }
+    }
+
+    // Steps through the matches, wrapping at the ends.
     private func moveSelection(_ offset: Int) {
-        let matches = allPanes.filter { $0.matches(query) }.map(\.id)
-        guard !matches.isEmpty else { return }
-        let index = selection.flatMap(matches.firstIndex) ?? 0
-        selection = matches[(index + offset + matches.count) % matches.count]
+        let ids = matches.map(\.id)
+        guard !ids.isEmpty else { return }
+        let index = selection.flatMap(ids.firstIndex) ?? 0
+        selection = ids[(index + offset + ids.count) % ids.count]
     }
 
     private func open(_ pane: Pane) {
@@ -146,7 +149,9 @@ struct PaneIcon: View {
                     // Spotlight centered on the icon, like classic System Preferences.
                     .background {
                         if highlighted {
+                            // Matches on a pane's settings get a fainter spotlight than title matches.
                             Circle().fill(.white).frame(width: 84, height: 84).blur(radius: 10)
+                                .opacity(pane.titleMatches(query) ? 1 : 0.45)
                         }
                     }
                 ZStack(alignment: .top) {
