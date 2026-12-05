@@ -188,12 +188,12 @@ struct ClockCheckChart: View {
 
     private static let colors: [Color] = [.blue, .orange, .green, .purple, .pink, .teal, .red, .indigo, .brown, .mint]
 
-    // Milliseconds at each end of the line.
+    // Milliseconds at each end of the line; never tighter than 100.
     private var range: Double {
         let largest = checks.map { check -> Double in
             if case .offset(let milliseconds, let error) = check.result { return abs(milliseconds) + error }
             return 0
-        }.max() ?? 0
+        }.max().map { max($0, 100) } ?? 100
         // Rounds up to 1, 2, or 5 times a power of ten.
         let magnitude = pow(10, floor(log10(max(largest, 1))))
         return [1, 2, 5, 10].map { $0 * magnitude }.first { $0 >= largest } ?? 1
@@ -217,9 +217,15 @@ struct ClockCheckChart: View {
                         ForEach(Array(checks.enumerated()), id: \.element.id) { index, check in
                             if case .offset(let milliseconds, let error) = check.result {
                                 let color = Self.colors[index % Self.colors.count]
-                                Capsule().fill(color.opacity(0.35))
+                                Rectangle().fill(color.opacity(0.35))
                                     .frame(width: max(2 * error * unit, 2), height: 4)
                                     .offset(x: middle + (milliseconds - error) * unit, y: height / 2 - 2)
+                                // End caps mark the edges of the uncertainty.
+                                ForEach([-error, error], id: \.self) { edge in
+                                    Rectangle().fill(color)
+                                        .frame(width: 1.5, height: 10)
+                                        .offset(x: middle + (milliseconds + edge) * unit - 0.75, y: height / 2 - 5)
+                                }
                                 Circle().fill(color)
                                     .frame(width: 10, height: 10)
                                     .offset(x: middle + milliseconds * unit - 5, y: height / 2 - 5)

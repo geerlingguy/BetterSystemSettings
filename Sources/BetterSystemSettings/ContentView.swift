@@ -34,7 +34,8 @@ struct ContentView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 SearchField(text: $query, onSubmit: {
-                    if let pane = allPanes.first(where: { $0.id == selection }) { open(pane) }
+                    // Return can arrive before the selection catches up with fast typing.
+                    if let pane = allPanes.first(where: { $0.id == selection && $0.matches(query) }) ?? bestMatch { open(pane) }
                 }, onMove: moveSelection, onEscape: { go(to: nil) })
                 .frame(width: 200)
             }
@@ -49,18 +50,18 @@ struct ContentView: View {
         // Searching from inside a pane goes back to the grid.
         .onChange(of: query) {
             if !query.isEmpty { go(to: nil) }
-            selection = matches.first?.id
+            selection = bestMatch?.id
         }
     }
 
-    // Title matches first, then matches on a pane's settings, each in grid order.
-    private var matches: [Pane] {
-        allPanes.filter { $0.titleMatches(query) } + allPanes.filter { $0.matches(query) && !$0.titleMatches(query) }
+    // Title matches win over matches on a pane's settings.
+    private var bestMatch: Pane? {
+        allPanes.first { $0.titleMatches(query) } ?? allPanes.first { $0.matches(query) }
     }
 
-    // Steps through the matches, wrapping at the ends.
+    // Steps through the matches in grid order, wrapping at the ends.
     private func moveSelection(_ offset: Int) {
-        let ids = matches.map(\.id)
+        let ids = allPanes.filter { $0.matches(query) }.map(\.id)
         guard !ids.isEmpty else { return }
         let index = selection.flatMap(ids.firstIndex) ?? 0
         selection = ids[(index + offset + ids.count) % ids.count]
@@ -149,27 +150,15 @@ struct PaneIcon: View {
                     // Spotlight centered on the icon, like classic System Preferences.
                     .background {
                         if highlighted {
-                            // Matches on a pane's settings get a fainter spotlight than title matches.
+                            // The match Return opens gets the full spotlight.
                             Circle().fill(.white).frame(width: 84, height: 84).blur(radius: 10)
-                                .opacity(pane.titleMatches(query) ? 1 : 0.45)
+                                .opacity(selected ? 1 : 0.45)
                         }
                     }
-                ZStack(alignment: .top) {
-                    // Hidden copy keeps every label two lines tall.
-                    Text(pane.title).lineLimit(2, reservesSpace: true).hidden()
-                    Text(pane.title)
-                        .lineLimit(2)
-                        .foregroundStyle(selected ? .white : .primary)
-                        // Selection highlight hugs the text, like a selected Finder icon.
-                        .background {
-                            if selected {
-                                RoundedRectangle(cornerRadius: 5).fill(Color.accentColor)
-                                    .padding(.horizontal, -4).padding(.vertical, -1)
-                            }
-                        }
-                }
-                .font(.caption)
-                .multilineTextAlignment(.center)
+                Text(pane.title)
+                    .font(.caption)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2, reservesSpace: true)
             }
             .frame(maxWidth: .infinity)
             .padding(8)
@@ -178,6 +167,7 @@ struct PaneIcon: View {
         .buttonStyle(.plain)
         .opacity(dimmed ? 0.4 : 1)
         .animation(.easeOut(duration: 0.15), value: query)
+        .animation(.easeOut(duration: 0.15), value: selected)
     }
 
     @ViewBuilder
