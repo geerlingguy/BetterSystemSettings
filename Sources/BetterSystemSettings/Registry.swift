@@ -24,11 +24,9 @@ let allPanes: [Pane] = [
     // Internet & Wireless
     Pane(id: "apple-account", title: "Apple Account", symbol: "person.crop.circle.fill", color: .gray, category: .internet,
          searchTerms: ["iCloud", "Apple ID"]),
-    Pane(id: "network", title: "Network", symbol: "network", color: .blue, category: .internet,
-         searchTerms: ["Wi-Fi", "Ethernet", "DNS", "IP address", "VPN"]),
+    .network,
     Pane(id: "bluetooth", title: "Bluetooth", symbol: "dot.radiowaves.left.and.right", color: .indigo, category: .internet),
-    Pane(id: "sharing", title: "Sharing", symbol: "folder.fill.badge.person.crop", color: .orange, category: .internet,
-         searchTerms: ["Computer name", "Hostname", "File sharing", "Screen sharing", "Remote login"]),
+    .sharing,
 
     // System
     Pane(id: "users", title: "Users & Groups", symbol: "person.2.fill", color: .blue, category: .system,
