@@ -2,11 +2,9 @@
 let allPanes: [Pane] = [
     // Personal
     .general,
-    Pane(id: "desktop", title: "Desktop & Screen Saver", symbol: "photo.fill", color: .cyan, category: .personal,
-         searchTerms: ["Wallpaper", "Screen saver"]),
+    .desktop,
     .dock,
-    Pane(id: "mission-control", title: "Mission Control", symbol: "rectangle.3.group.fill", color: .purple, category: .personal,
-         searchTerms: ["Spaces", "Hot corners", "Exposé"]),
+    .missionControl,
     Pane(id: "spotlight", title: "Spotlight", symbol: "magnifyingglass", color: .blue, category: .personal,
          searchTerms: ["Search results"]),
     Pane(id: "notifications", title: "Notifications", symbol: "bell.badge.fill", color: .red, category: .personal,

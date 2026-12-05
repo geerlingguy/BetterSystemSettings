@@ -6,6 +6,12 @@ Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) f
 
 Press ⌘F or ⌘L to jump to the search field: type to spotlight matching icons, then press Return to open the best match.
 
+## Why
+
+Apple killed System Preferences during the iOS-ification era of macOS, starting with macOS 13 Ventura in 2022. System Settings replaced it with a tablet-style sidebar of settings options, ruining decades of user familiarity with large icons, simple categories, and easy searchability. System Settings is still broken for desktop users—I feel lucky when I can actually find a setting I want. I usually end up searching Google to find where a setting exists now! So this project is an attempt to see what a modern macOS-style System Preferences could look like.
+
+## Screenshots
+
 ![Icon grid](images/grid.png)
 
 ![Searching for "scroll"](images/search.png)
@@ -22,6 +28,8 @@ open build/BetterSystemSettings.app
 ```
 
 Or open `Package.swift` in Xcode and run.
+
+The app icon is drawn by `scripts/make-icon.py` (needs Pillow), which rewrites `Support/AppIcon.icns`.
 
 Every push to `main` and every pull request also builds the app in GitHub Actions; the zipped app is attached to the workflow run as the `BetterSystemSettings` artifact.
 
