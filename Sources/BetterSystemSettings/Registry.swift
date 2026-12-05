@@ -4,6 +4,7 @@ let allPanes: [Pane] = [
     .general,
     .desktop,
     .dock,
+    .finder,
     .missionControl,
     .spotlight,
     Pane(id: "notifications", title: "Notifications", symbol: "bell.badge.fill", color: .red, category: .personal,
@@ -31,5 +32,6 @@ let allPanes: [Pane] = [
     .softwareUpdate,
     .timeMachine,
     .accessibility,
+    .screenshots,
     .startupDisk,
 ]

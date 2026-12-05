@@ -5,7 +5,7 @@ extension Pane {
     static let trackpad = Pane(
         id: "trackpad", title: "Trackpad", symbol: "hand.point.up.left.fill", color: .mint, category: .hardware,
         searchTerms: [
-            "Tracking speed", "Tap to click", "Secondary click", "Click pressure", "Force Click",
+            "Tracking speed", "Tap to click", "Secondary click", "Click pressure", "Silent clicking", "Force Click",
             "Scroll direction", "Natural scrolling", "Pinch to zoom", "Smart zoom", "Rotate", "Three finger drag",
         ],
         content: { AnyView(TrackpadPane()) }
@@ -27,12 +27,18 @@ struct TrackpadPane: View {
                 Toggle("Tap to click", isOn: flag("Clicking", false) {
                     Defaults.set($0 ? 1 : 0, "com.apple.mouse.tapBehavior", Defaults.global)
                 })
-                Toggle("Secondary click with two fingers", isOn: flag("TrackpadRightClick", true))
+                Picker("Secondary click", selection: secondaryClick) {
+                    Text("Off").tag(0)
+                    Text("Click with two fingers").tag(1)
+                    Text("Click in bottom right corner").tag(2)
+                    Text("Click in bottom left corner").tag(3)
+                }
                 Picker("Click pressure", selection: clickPressure) {
                     Text("Light").tag(0)
                     Text("Medium").tag(1)
                     Text("Firm").tag(2)
                 }
+                Toggle("Silent clicking", isOn: silentClicking)
                 Toggle("Force Click and haptic feedback", isOn: flag("ForceSuppressed", false).inverted)
             }
             Section("Scroll & Zoom") {
@@ -78,6 +84,36 @@ struct TrackpadPane: View {
             set: {
                 write($0, "FirstClickThreshold")
                 write($0, "SecondClickThreshold")
+                changed()
+            }
+        )
+    }
+
+    // Corner is stored as 0 off, 1 bottom left, 2 bottom right.
+    private var secondaryClick: Binding<Int> {
+        Binding(
+            get: {
+                switch Defaults.value("TrackpadCornerSecondaryClick", Self.domains[0], default: 0) {
+                case 2: 2
+                case 1: 3
+                default: Defaults.value("TrackpadRightClick", Self.domains[0], default: true) ? 1 : 0
+                }
+            },
+            set: {
+                write($0 == 1, "TrackpadRightClick")
+                write([2: 2, 3: 1][$0] ?? 0, "TrackpadCornerSecondaryClick")
+                Defaults.set($0 != 0, "com.apple.trackpad.enableSecondaryClick", Defaults.global)
+                changed()
+            }
+        )
+    }
+
+    // Strength 0 clicks without sound, 1 is the normal click.
+    private var silentClicking: Binding<Bool> {
+        Binding(
+            get: { Defaults.value("ActuationStrength", Self.domains[0], default: 1) == 0 },
+            set: {
+                write($0 ? 0 : 1, "ActuationStrength")
                 changed()
             }
         )

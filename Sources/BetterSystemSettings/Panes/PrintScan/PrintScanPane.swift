@@ -4,7 +4,7 @@ import SwiftUI
 extension Pane {
     static let printers = Pane(
         id: "printers", title: "Print & Scan", symbol: "printer.fill", color: .brown, category: .hardware,
-        searchTerms: ["Printers", "Default printer", "Add printer", "Print queue", "Pause printing"],
+        searchTerms: ["Printers", "Default printer", "Add printer", "Print queue", "Pause printing", "Quit printer app"],
         content: { AnyView(PrintScanPane()) }
     )
 }
@@ -38,6 +38,11 @@ struct PrintScanPane: View {
                             .compactMap { $0 }.joined(separator: " · "))
                     }
                 }
+            }
+            Section {
+                Toggle("Quit the printer application when its jobs finish", isOn: Defaults.binding(
+                    "Quit When Finished", "com.apple.print.PrintingPrefs", default: false
+                ) { load() })
             }
             Section {
                 Button("Add Printer…") {

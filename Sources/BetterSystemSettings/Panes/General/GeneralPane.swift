@@ -7,6 +7,7 @@ extension Pane {
         searchTerms: [
             "Appearance", "Dark mode", "Accent color", "Highlight color", "Sidebar icon size",
             "Wallpaper tinting", "Scroll bars", "Close windows when quitting",
+            "Expand save panel", "Expand print panel", "Save to iCloud",
         ],
         content: { AnyView(GeneralPane()) }
     )
@@ -70,6 +71,13 @@ struct GeneralPane: View {
             Section {
                 Toggle("Ask to keep changes when closing documents", isOn: pref("NSCloseAlwaysConfirmsChanges", false))
                 Toggle("Close windows when quitting an application", isOn: pref("NSQuitAlwaysKeepsWindows", false).inverted)
+                Toggle("Save new documents to iCloud by default", isOn: pref("NSDocumentSaveNewDocumentsToCloud", true))
+            }
+            Section {
+                Toggle("Expand save panels by default", isOn: both("NSNavPanelExpandedStateForSaveMode"))
+                Toggle("Expand print panels by default", isOn: both("PMPrintingExpandedStateForPrint"))
+            } footer: {
+                Text("Applies to applications opened after the change.")
             }
         }
         .formStyle(.grouped)
@@ -113,6 +121,18 @@ struct GeneralPane: View {
             if let notify { post(notify) }
             refresh += 1
         }
+    }
+
+    // Newer applications read the same setting from a key ending in 2.
+    private func both(_ key: String) -> Binding<Bool> {
+        Binding(
+            get: { Defaults.value(key, Defaults.global, default: false) },
+            set: {
+                Defaults.set($0, key, Defaults.global)
+                Defaults.set($0, key + "2", Defaults.global)
+                refresh += 1
+            }
+        )
     }
 
     private func post(_ name: String) {

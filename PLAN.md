@@ -19,7 +19,7 @@
 - `Helpers/Shell.swift`: run `pmset`, `networksetup`, `scutil`, etc.
 - Privileged helper: add only when a pane needs root
 - Unbuilt panes show a "Not implemented yet" placeholder
-- Icons are colored tiles with SF Symbols; the window grows at launch to fit the whole grid
+- Icons are colored tiles with SF Symbols, or an app's own icon (Finder); the window grows at launch to fit the whole grid
 
 ## Panes
 
@@ -32,6 +32,8 @@
    - [x] Mouse
    - [x] Trackpad (More Gestures not yet; untested on a real trackpad)
    - [x] Desktop & Screen Saver (desktop picture and solid colors only; no screen saver yet)
+   - [x] Finder (new windows, desktop icons, window bars, extensions, hidden files, search scope, spring-loading; changes need a Finder relaunch)
+   - [x] Screenshots (location, format, file names, shadow, floating thumbnail)
 3. Public API
    - [x] Sound
    - [x] Displays (resolution and brightness; arrangement, Night Shift, and rotation not yet)

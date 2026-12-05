@@ -54,7 +54,7 @@ Signing needs these repository secrets:
 ## Add a pane
 
 1. Create `Sources/BetterSystemSettings/Panes/<Name>/<Name>Pane.swift` (copy `Panes/Dock/DockPane.swift`).
-2. Define `static let <name>` in an `extension Pane`, with its symbol, color, search terms, and view.
+2. Define `static let <name>` in an `extension Pane`, with its symbol, color, search terms, and view (set `appIcon` to use an app's icon instead of a tile).
 3. Swap its placeholder entry in `Registry.swift` for `.<name>`.
 
 Panes read live system state every time they appear and never cache it.
