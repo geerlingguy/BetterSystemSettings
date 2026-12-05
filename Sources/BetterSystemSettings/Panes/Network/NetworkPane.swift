@@ -18,6 +18,7 @@ struct NetworkPane: View {
     @State private var saved = NetworkSettings()
     @State private var message = ""
     @State private var ordering = false
+    @State private var deleting = false
 
     private var service: NetworkService? { services.first { $0.name == selected } }
 
@@ -42,6 +43,10 @@ struct NetworkPane: View {
                             }
                         }
                         Button("Set Service Order…") { ordering = true }
+                        if service != nil {
+                            Divider()
+                            Button("Delete Service…", role: .destructive) { deleting = true }
+                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                     }
@@ -49,6 +54,7 @@ struct NetworkPane: View {
                     .fixedSize()
                     .accessibilityLabel("Service actions")
                     Spacer()
+                    if service?.enabled != true { Text(message).foregroundStyle(.red) }
                 }
             }
             if let service, service.enabled {
@@ -62,6 +68,26 @@ struct NetworkPane: View {
         .formStyle(.grouped)
         .onAppear(perform: reload)
         .onChange(of: selected) { load() }
+        // Picks up changes made elsewhere, such as in System Settings, without disturbing unsaved edits.
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(2))
+                let latest = await Task.detached { Network.services() }.value
+                if latest != services {
+                    services = latest
+                    if service == nil { selected = latest.first?.name ?? "" }
+                }
+            }
+        }
+        .confirmationDialog("Delete “\(selected)”?", isPresented: $deleting) {
+            Button("Delete", role: .destructive) {
+                let result = Shell.execute("/usr/sbin/networksetup", ["-removenetworkservice", selected])
+                reload()
+                if result.status != 0 { message = result.output.trimmingCharacters(in: .whitespacesAndNewlines) }
+            }
+        } message: {
+            Text("This removes the service and its settings. You can add it again in System Settings.")
+        }
         .sheet(isPresented: $ordering) {
             ServiceOrderSheet(names: services.map(\.name)) { names in
                 Network.set("-ordernetworkservices", names[0], Array(names.dropFirst()))
@@ -95,7 +121,6 @@ struct NetworkPane: View {
     private func details(_ service: NetworkService) -> some View {
         Section(service.name) {
             LabeledContent("Interface", value: "\(service.port) (\(service.device))")
-            LabeledContent("MAC address", value: saved.macAddress)
             if settings.wifiOn != nil {
                 Toggle("Wi-Fi", isOn: Binding(get: { settings.wifiOn ?? false }, set: { settings.wifiOn = $0 }))
             }
@@ -128,6 +153,12 @@ struct NetworkPane: View {
                 Button("Apply", action: apply)
             }
             .disabled(settings == saved)
+        }
+        Section("Hardware") {
+            LabeledContent("MAC address", value: saved.macAddress)
+            LabeledContent("Link speed", value: saved.speed)
+            LabeledContent("Duplex", value: saved.duplex)
+            LabeledContent("MTU", value: saved.mtu)
         }
     }
 
@@ -212,7 +243,7 @@ struct ServiceOrderSheet: View {
     }
 }
 
-struct NetworkService: Identifiable {
+struct NetworkService: Identifiable, Equatable {
     let name: String
     let port: String
     let device: String
@@ -226,6 +257,9 @@ struct NetworkService: Identifiable {
 
 struct NetworkSettings: Equatable {
     var macAddress = ""
+    var speed = "Unknown"
+    var duplex = "Unknown"
+    var mtu = "Unknown"
     var manual = false
     var address = ""
     var mask = ""
@@ -250,6 +284,16 @@ struct NetworkSettings: Equatable {
             default: break
             }
         }
+        // Prints "Active: 1000baseT <full-duplex>", or "Active: none" with no link.
+        if let media = Network.run("-getMedia", service.device).split(separator: "\n").first(where: { $0.hasPrefix("Active:") }) {
+            let words = media.dropFirst(7).split(separator: " ")
+            if let type = words.first, type != "none" { settings.speed = Network.speed(String(type)) }
+            if media.contains("full-duplex") { settings.duplex = "Full" }
+            if media.contains("half-duplex") { settings.duplex = "Half" }
+        }
+        // Prints "Active MTU: 1500 (Current Setting: 1500)".
+        let mtu = Network.run("-getMTU", service.device).split(separator: " ")
+        if mtu.count >= 3, mtu[0] == "Active", Int(mtu[2]) != nil { settings.mtu = String(mtu[2]) }
         settings.dns = Network.list("-getdnsservers", service.name)
         settings.search = Network.list("-getsearchdomains", service.name)
         if service.port == "Wi-Fi" {
@@ -288,6 +332,15 @@ enum Network {
             }
         }
         return services
+    }
+
+    // Turns a media type like "1000baseT" or "10Gbase-T" into a speed, keeping the type alongside.
+    static func speed(_ media: String) -> String {
+        let digits = media.prefix { $0.isNumber }
+        guard var megabits = Double(digits) else { return media == "autoselect" ? "Automatic" : media }
+        if media.dropFirst(digits.count).hasPrefix("G") { megabits *= 1000 }
+        let speed = megabits >= 1000 ? "\(megabits / 1000) Gbit/s" : "\(Int(megabits)) Mbit/s"
+        return "\(speed.replacingOccurrences(of: ".0 ", with: " ")) (\(media))"
     }
 
     // The tool prints a sentence instead of a list when nothing is set.

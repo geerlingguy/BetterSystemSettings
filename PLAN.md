@@ -37,7 +37,7 @@
    - [x] Displays (resolution and brightness; arrangement, Night Shift, and rotation not yet)
    - [x] Energy Saver
    - [x] Date & Time (no manual date and time setting yet)
-   - [x] Network (service list and order, IPv4, DNS, and Wi-Fi power; no Wi-Fi network list, proxies, or VPN yet)
+   - [x] Network (service list, order, and delete; IPv4, DNS, Wi-Fi power, and link details; no Wi-Fi network list, proxies, or VPN yet)
    - [x] Sharing (names, File Sharing, Screen Sharing, Remote Login)
 4. Partly built, limited by what macOS allows without Apple's own access
    - [x] Print & Scan (list, default, pause, remove; adding opens Apple's Add Printer window)
