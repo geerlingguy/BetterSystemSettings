@@ -48,7 +48,7 @@
    - [x] Time Machine (automatic backups, back up now, disks list; no choosing a disk)
    - [x] Accessibility (display options and pointer size; no VoiceOver, Zoom, or the rest)
    - [x] Privacy & Security (read-only status with a link to System Settings)
-   - [x] Apple Account (read-only account and iCloud status with a link to System Settings)
+   - [x] Apple Account (read-only account name with a link to System Settings)
    - [x] Startup Disk (read-only disk details with a link to System Settings)
 5. Placeholder for now
    - Notifications
