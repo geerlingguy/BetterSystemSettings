@@ -21,9 +21,7 @@ struct PrivacySecurityPane: View {
 
     var body: some View {
         Form {
-            Section {
-                Text("These settings can only be configured in [System Settings](x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension).")
-            }
+            SystemSettingsNotice(paneID: "com.apple.settings.PrivacySecurity.extension")
             Section {
                 ForEach(statuses, id: \.name) { LabeledContent($0.name, value: $0.value) }
             }

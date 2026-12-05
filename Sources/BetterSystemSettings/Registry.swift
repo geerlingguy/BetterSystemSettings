@@ -20,8 +20,7 @@ let allPanes: [Pane] = [
     .sound,
 
     // Internet & Wireless
-    Pane(id: "apple-account", title: "Apple Account", symbol: "person.crop.circle.fill", color: .gray, category: .internet,
-         searchTerms: ["iCloud", "Apple ID"]),
+    .appleAccount,
     .network,
     .bluetooth,
     .sharing,
@@ -32,5 +31,5 @@ let allPanes: [Pane] = [
     .softwareUpdate,
     .timeMachine,
     .accessibility,
-    Pane(id: "startup-disk", title: "Startup Disk", symbol: "internaldrive.fill", color: .gray, category: .system),
+    .startupDisk,
 ]

@@ -37,20 +37,18 @@
    - [x] Displays (resolution and brightness; arrangement, Night Shift, and rotation not yet)
    - [x] Energy Saver
    - [x] Date & Time (no manual date and time setting yet)
-   - [x] Network (IPv4, DNS, and Wi-Fi power; no Wi-Fi network list, proxies, or VPN yet)
+   - [x] Network (service list and order, IPv4, DNS, and Wi-Fi power; no Wi-Fi network list, proxies, or VPN yet)
    - [x] Sharing (names, File Sharing, Screen Sharing, Remote Login)
 4. Partly built, limited by what macOS allows without Apple's own access
    - [x] Print & Scan (list, default, pause, remove; adding opens Apple's Add Printer window)
-   - [x] Bluetooth (read-only: state and paired devices)
+   - [x] Bluetooth (read-only state and paired devices with a link to System Settings)
    - [x] Spotlight (indexing per volume and rebuild; no search categories)
    - [x] Users & Groups (list, guest login, login window style; no adding or changing users)
    - [x] Software Update (available updates, check now, automatic update options; no installing)
    - [x] Time Machine (automatic backups, back up now, disks list; no choosing a disk)
    - [x] Accessibility (display options and pointer size; no VoiceOver, Zoom, or the rest)
    - [x] Privacy & Security (read-only status with a link to System Settings)
+   - [x] Apple Account (read-only account and iCloud status with a link to System Settings)
+   - [x] Startup Disk (read-only disk details with a link to System Settings)
 5. Placeholder for now
-   - Apple Account, Notifications, Startup Disk
-
-## Shell to-do
-
-- [ ] Back/forward history
+   - Notifications

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws Support/AppIcon.icns: a 42-tooth gear with three spokes. Needs Pillow."""
+"""Draws Support/AppIcon.icns and images/icon.png: a 42-tooth gear with three spokes. Needs Pillow."""
 import math
 from pathlib import Path
 
@@ -75,6 +75,9 @@ def main():
     icon = icon.resize((SIZE, SIZE), Image.LANCZOS)
     support = Path(__file__).resolve().parent.parent / "Support"
     icon.save(support / "AppIcon.icns", sizes=[(n, n) for n in (16, 32, 64, 128, 256, 512, 1024)])
+    # README image: the tile and its shadow without the empty margin.
+    readme = icon.crop((70, 70, SIZE - 70, SIZE - 70)).resize((300, 300), Image.LANCZOS)
+    readme.save(support.parent / "images" / "icon.png")
 
 
 if __name__ == "__main__":
