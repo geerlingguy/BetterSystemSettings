@@ -37,8 +37,8 @@
    - [x] Displays (resolution and brightness; arrangement, Night Shift, and rotation not yet)
    - [x] Energy Saver
    - [x] Date & Time (no manual date and time setting yet)
-   - [ ] Network
-   - [ ] Sharing
+   - [x] Network (IPv4, DNS, and Wi-Fi power; no Wi-Fi network list, proxies, or VPN yet)
+   - [x] Sharing (names, File Sharing, Screen Sharing, Remote Login)
 4. Placeholder for now (need access only Apple's own apps have)
    - Apple Account, Privacy & Security, Software Update, Users & Groups, Startup Disk, Time Machine
 

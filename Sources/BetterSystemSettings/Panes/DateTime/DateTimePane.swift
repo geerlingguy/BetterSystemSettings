@@ -18,7 +18,7 @@ struct DateTimePane: View {
     @State private var settings = TimeSettings()
     @State private var saved = TimeSettings()
     @State private var message = ""
-    @State private var checks: [(host: String, result: String)] = []
+    @State private var checks: [ClockCheck] = []
     @State private var checking = false
 
     private let clock = "com.apple.menuextra.clock"
@@ -61,9 +61,7 @@ struct DateTimePane: View {
                 Text("Separate time servers with commas. macOS syncs to the first one; Check Clock compares your clock against all of them.")
             }
             Section("Clock Check") {
-                ForEach(checks, id: \.host) { check in
-                    LabeledContent(check.host, value: check.result)
-                }
+                if !checks.isEmpty { ClockCheckChart(checks: checks) }
                 Button(checking ? "Checking…" : "Check Clock", action: check)
                     .disabled(checking || settings.hosts == nil)
             }
@@ -104,10 +102,10 @@ struct DateTimePane: View {
     // Measures the clock's offset from each server without changing anything.
     private func check() {
         guard let hosts = settings.hosts else { return }
-        checks = hosts.map { ($0, "…") }
+        checks = hosts.map { ClockCheck(host: $0) }
         checking = true
         Task {
-            await withTaskGroup(of: (String, String).self) { group in
+            await withTaskGroup(of: (String, ClockCheck.Result).self) { group in
                 for host in hosts {
                     group.addTask { (host, TimeSettings.offset(from: host)) }
                 }
@@ -127,9 +125,8 @@ struct TimeSettings: Equatable {
 
     // Server names from the text field, or nil if any has unexpected characters.
     var hosts: [String]? {
-        let names = servers.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: ".:-"))
-        guard !names.isEmpty, names.allSatisfy({ $0.unicodeScalars.allSatisfy(allowed.contains) }) else { return nil }
+        let names = servers.commaSeparated
+        guard !names.isEmpty, names.allSatisfy(\.isHostLike) else { return nil }
         return NSOrderedSet(array: names).array as? [String]
     }
 
@@ -161,13 +158,101 @@ struct TimeSettings: Equatable {
     }
 
     // A successful `sntp` line looks like "+0.004321 +/- 0.012345 host address".
-    static func offset(from host: String) -> String {
+    static func offset(from host: String) -> ClockCheck.Result {
         for line in Shell.run("/usr/bin/sntp", "-t", "2", host).split(separator: "\n") {
             let parts = line.split(separator: " ")
             if parts.count >= 3, parts[1] == "+/-", let offset = Double(parts[0]), let error = Double(parts[2]) {
-                return String(format: "%+.1f ms ± %.1f ms", offset * 1000, error * 1000)
+                return .offset(milliseconds: offset * 1000, error: error * 1000)
             }
         }
-        return "No response"
+        return .noResponse
+    }
+}
+
+struct ClockCheck: Identifiable {
+    enum Result {
+        case pending
+        case noResponse
+        // How far the server's time is ahead of this Mac's clock.
+        case offset(milliseconds: Double, error: Double)
+    }
+
+    let host: String
+    var result = Result.pending
+    var id: String { host }
+}
+
+// One line with the system clock at the center and a dot for each server's offset from it.
+struct ClockCheckChart: View {
+    let checks: [ClockCheck]
+
+    private static let colors: [Color] = [.blue, .orange, .green, .purple, .pink, .teal, .red, .indigo, .brown, .mint]
+
+    // Milliseconds at each end of the line.
+    private var range: Double {
+        let largest = checks.map { check -> Double in
+            if case .offset(let milliseconds, let error) = check.result { return abs(milliseconds) + error }
+            return 0
+        }.max() ?? 0
+        // Rounds up to 1, 2, or 5 times a power of ten.
+        let magnitude = pow(10, floor(log10(max(largest, 1))))
+        return [1, 2, 5, 10].map { $0 * magnitude }.first { $0 >= largest } ?? 1
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(spacing: 2) {
+                Text("System time").font(.caption)
+                GeometryReader { geometry in
+                    let middle = geometry.size.width / 2
+                    let height = geometry.size.height
+                    let unit = (middle - 6) / range
+                    ZStack(alignment: .topLeading) {
+                        Rectangle().fill(.secondary.opacity(0.4))
+                            .frame(height: 1)
+                            .offset(y: height / 2)
+                        Rectangle().fill(.primary)
+                            .frame(width: 1.5, height: height)
+                            .offset(x: middle - 0.75)
+                        ForEach(Array(checks.enumerated()), id: \.element.id) { index, check in
+                            if case .offset(let milliseconds, let error) = check.result {
+                                let color = Self.colors[index % Self.colors.count]
+                                Capsule().fill(color.opacity(0.35))
+                                    .frame(width: max(2 * error * unit, 2), height: 4)
+                                    .offset(x: middle + (milliseconds - error) * unit, y: height / 2 - 2)
+                                Circle().fill(color)
+                                    .frame(width: 10, height: 10)
+                                    .offset(x: middle + milliseconds * unit - 5, y: height / 2 - 5)
+                            }
+                        }
+                    }
+                }
+                .frame(height: 22)
+                HStack {
+                    Text(String(format: "−%.0f ms", range))
+                    Spacer()
+                    Text(String(format: "+%.0f ms", range))
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            ForEach(Array(checks.enumerated()), id: \.element.id) { index, check in
+                HStack(spacing: 8) {
+                    Circle().fill(Self.colors[index % Self.colors.count]).frame(width: 10, height: 10)
+                    Text(check.host)
+                    Spacer()
+                    Text(Self.label(check.result)).foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private static func label(_ result: ClockCheck.Result) -> String {
+        switch result {
+        case .pending: return "…"
+        case .noResponse: return "No response"
+        case .offset(let milliseconds, let error): return String(format: "%+.1f ms ± %.1f ms", milliseconds, error)
+        }
     }
 }
