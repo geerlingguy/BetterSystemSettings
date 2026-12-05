@@ -11,6 +11,10 @@ struct BetterSystemSettingsApp: App {
             CommandGroup(replacing: .appInfo) {
                 Button("About Better System Settings", action: showAbout)
             }
+            CommandGroup(replacing: .importExport) {
+                Button("Import…") { Configuration.importFromFile() }
+                Button("Export…") { Configuration.exportToFile() }
+            }
         }
     }
 
