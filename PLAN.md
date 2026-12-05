@@ -15,6 +15,7 @@
 - `SearchField.swift`: native toolbar search field
 - `Registry.swift`: the one list of panes shown in the grid
 - `Helpers/Defaults.swift`: read/write another preferences domain
+- `Helpers/InputSettings.swift`: applies pointer and scrolling changes without logging out
 - `Helpers/Shell.swift`: run `pmset`, `networksetup`, `scutil`, etc.
 - Privileged helper: add only when a pane needs root
 - Unbuilt panes show a "Not implemented yet" placeholder
@@ -28,21 +29,20 @@
    - [x] General
    - [ ] Mission Control
    - [x] Keyboard (modifier keys, shortcuts, and input sources not yet)
-   - [ ] Mouse
-   - [ ] Trackpad
+   - [x] Mouse
+   - [x] Trackpad (More Gestures not yet; untested on a real trackpad)
    - [ ] Desktop & Screen Saver
 3. Public API
-   - [ ] Sound
+   - [x] Sound
    - [ ] Displays
    - [ ] Energy Saver
    - [ ] Date & Time
    - [ ] Network
    - [ ] Sharing
 4. Placeholder for now (need access only Apple's own apps have)
-   - Apple Account, Software Update, Users & Groups, Startup Disk, Time Machine
+   - Apple Account, Privacy & Security, Software Update, Users & Groups, Startup Disk, Time Machine
 
 ## Shell to-do
 
 - [ ] Back/forward history
 - [ ] App icon
-- [ ] Apply Dock changes without restarting the Dock
