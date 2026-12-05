@@ -4,7 +4,7 @@ import SwiftUI
 extension Pane {
     static let missionControl = Pane(
         id: "mission-control", title: "Mission Control", symbol: "rectangle.3.group.fill", color: .purple, category: .personal,
-        searchTerms: ["Spaces", "Hot corners", "Exposé", "Group windows by application", "Displays have separate Spaces"],
+        searchTerms: ["Spaces", "Hot corners", "Exposé", "Group windows by application", "Displays have separate Spaces", "Animation speed"],
         content: { AnyView(MissionControlPane()) }
     )
 }
@@ -38,6 +38,13 @@ struct MissionControlPane: View {
             } footer: {
                 Text("Separate Spaces for displays takes effect after you log out.")
             }
+            Section {
+                Picker("Animation speed", selection: animation) {
+                    Text("Default").tag(0.0)
+                    Text("Fast").tag(0.15)
+                    Text("Fastest").tag(0.05)
+                }
+            }
             Section("Hot Corners") {
                 ForEach(Self.corners, id: \.1) { name, key in
                     Picker(name, selection: corner(key)) {
@@ -52,6 +59,17 @@ struct MissionControlPane: View {
 
     private func dockFlag(_ key: String, _ fallback: Bool) -> Binding<Bool> {
         Defaults.binding(key, dock, default: fallback, changed: restartDock)
+    }
+
+    // Seconds; the key is absent at the default speed.
+    private var animation: Binding<Double> {
+        Binding(
+            get: { Defaults.value("expose-animation-duration", dock, default: 0.0) },
+            set: {
+                Defaults.set($0 == 0 ? nil : $0, "expose-animation-duration", dock)
+                restartDock()
+            }
+        )
     }
 
     private func corner(_ key: String) -> Binding<Int> {

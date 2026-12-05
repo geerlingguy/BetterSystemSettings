@@ -6,7 +6,7 @@ extension Pane {
         id: "dock", title: "Dock", symbol: "dock.rectangle", color: .black, category: .personal,
         searchTerms: [
             "Dock size", "Magnification", "Position on screen", "Minimize effect",
-            "Automatically hide the Dock", "Recent applications",
+            "Automatically hide the Dock", "Recent applications", "Hidden applications",
         ],
         content: { AnyView(DockPane()) }
     )
@@ -25,6 +25,7 @@ struct DockPane: View {
     @State private var autohide = false
     @State private var showIndicators = true
     @State private var showRecents = true
+    @State private var dimHidden = false
 
     var body: some View {
         Form {
@@ -52,6 +53,7 @@ struct DockPane: View {
                 Toggle("Automatically hide and show the Dock", isOn: setting($autohide, "autohide"))
                 Toggle("Show indicators for open applications", isOn: setting($showIndicators, "show-process-indicators"))
                 Toggle("Show recent applications in Dock", isOn: setting($showRecents, "show-recents"))
+                Toggle("Dim icons of hidden applications", isOn: setting($dimHidden, "showhidden"))
             }
         }
         .formStyle(.grouped)
@@ -119,5 +121,6 @@ struct DockPane: View {
         autohide = Defaults.value("autohide", domain, default: false)
         showIndicators = Defaults.value("show-process-indicators", domain, default: true)
         showRecents = Defaults.value("show-recents", domain, default: true)
+        dimHidden = Defaults.value("showhidden", domain, default: false)
     }
 }

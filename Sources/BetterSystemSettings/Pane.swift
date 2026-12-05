@@ -12,6 +12,8 @@ struct Pane: Identifiable {
     let title: String
     let symbol: String
     let color: Color
+    // Path of an app whose own icon replaces the colored tile.
+    var appIcon: String? = nil
     let category: Category
     var searchTerms: [String] = []
     // nil shows the "Not implemented yet" placeholder.

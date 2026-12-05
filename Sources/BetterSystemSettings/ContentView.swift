@@ -130,15 +130,7 @@ struct PaneIcon: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(pane.color.gradient)
-                    .frame(width: 48, height: 48)
-                    .overlay {
-                        Image(systemName: pane.symbol)
-                            .font(.system(size: 24, weight: .medium))
-                            .foregroundStyle(.white)
-                    }
-                    .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
+                tile
                     // Spotlight centered on the icon, like classic System Preferences.
                     .background {
                         if highlighted {
@@ -157,6 +149,27 @@ struct PaneIcon: View {
         .buttonStyle(.plain)
         .opacity(dimmed ? 0.4 : 1)
         .animation(.easeOut(duration: 0.15), value: query)
+    }
+
+    @ViewBuilder
+    private var tile: some View {
+        if let appIcon = pane.appIcon {
+            // App icons carry their own margin, so they draw slightly larger than the tiles.
+            Image(nsImage: NSWorkspace.shared.icon(forFile: appIcon))
+                .resizable()
+                .frame(width: 58, height: 58)
+                .padding(-5)
+        } else {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .fill(pane.color.gradient)
+                .frame(width: 48, height: 48)
+                .overlay {
+                    Image(systemName: pane.symbol)
+                        .font(.system(size: 24, weight: .medium))
+                        .foregroundStyle(.white)
+                }
+                .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
+        }
     }
 }
 
