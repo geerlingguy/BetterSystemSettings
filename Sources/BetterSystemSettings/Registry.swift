@@ -8,7 +8,7 @@ let allPanes: [Pane] = [
     .spotlight,
     Pane(id: "notifications", title: "Notifications", symbol: "bell.badge.fill", color: .red, category: .personal,
          searchTerms: ["Alerts", "Banners", "Do Not Disturb"]),
-    Pane(id: "privacy-security", title: "Privacy & Security", symbol: "hand.raised.fill", color: .blue, category: .personal),
+    .privacySecurity,
 
     // Hardware
     .displays,
