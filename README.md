@@ -4,6 +4,12 @@
 
 A System Preferences-style settings app for macOS 26+: a grid of top-level icons, search that highlights the matching icons, and the most useful settings inside each pane.
 
+## Download
+
+[Download the latest release](https://github.com/geerlingguy/BetterSystemSettings/releases/latest), unzip it, and move the app to your Applications folder. It needs macOS 26 or later on Apple silicon.
+
+The first time you open it, macOS asks whether to open an app downloaded from the internet. Click **Open**.
+
 Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) for what's next.
 
 Press ⌘F to jump to the search field: type to spotlight matching icons, then press Return to open the best match. ⌘[ and ⌘] go back and forward through the panes you've visited, and ⌘L or Escape returns to the icon grid.
@@ -37,7 +43,13 @@ Every push to `main` and every pull request also builds the app in GitHub Action
 
 ## Release
 
-Push a version tag like `0.1.0` and GitHub Actions builds the app with that version number and publishes a GitHub Release with `BetterSystemSettings.zip` attached.
+Push a version tag like `0.1.0` and GitHub Actions builds the app with that version number, signs it with a Developer ID certificate, has Apple notarize it, and publishes a GitHub Release with `BetterSystemSettings.zip` attached.
+
+Signing needs these repository secrets:
+
+- `DEVELOPER_ID_P12`: the Developer ID Application certificate and its private key, exported as a `.p12` and base64-encoded
+- `DEVELOPER_ID_P12_PASSWORD`: the `.p12` export password
+- `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`, `NOTARY_KEY_P8`: an App Store Connect API key for notarization
 
 ## Add a pane
 
