@@ -7,11 +7,13 @@ struct ContentView: View {
     @State private var history: [String?] = [nil]
     @State private var position = 0
     @State private var query = ""
+    // The match Return opens; Tab and the arrow keys move it.
+    @State private var selection: String?
     @State private var fitted = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            PaneGrid(query: query, open: open, onHeight: fitWindow)
+            PaneGrid(query: query, selection: selection, open: open, onHeight: fitWindow)
                 .navigationTitle("Better System Settings")
                 .navigationDestination(for: String.self) { id in
                     if let pane = allPanes.first(where: { $0.id == id }) {
@@ -32,11 +34,8 @@ struct ContentView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 SearchField(text: $query, onSubmit: {
-                    // Title matches win over search-term matches.
-                    let pane = allPanes.first { $0.title.localizedCaseInsensitiveContains(query) }
-                        ?? allPanes.first { $0.matches(query) }
-                    if let pane { open(pane) }
-                }, onEscape: { go(to: nil) })
+                    if let pane = allPanes.first(where: { $0.id == selection }) { open(pane) }
+                }, onMove: moveSelection, onEscape: { go(to: nil) })
                 .frame(width: 200)
             }
         }
@@ -50,7 +49,18 @@ struct ContentView: View {
         // Searching from inside a pane goes back to the grid.
         .onChange(of: query) {
             if !query.isEmpty { go(to: nil) }
+            // Title matches win over search-term matches.
+            selection = (allPanes.first { $0.title.localizedCaseInsensitiveContains(query) }
+                ?? allPanes.first { $0.matches(query) })?.id
         }
+    }
+
+    // Steps through the matches in grid order, wrapping at the ends.
+    private func moveSelection(_ offset: Int) {
+        let matches = allPanes.filter { $0.matches(query) }.map(\.id)
+        guard !matches.isEmpty else { return }
+        let index = selection.flatMap(matches.firstIndex) ?? 0
+        selection = matches[(index + offset + matches.count) % matches.count]
     }
 
     private func open(_ pane: Pane) {
@@ -92,6 +102,7 @@ struct ContentView: View {
 
 struct PaneGrid: View {
     let query: String
+    let selection: String?
     let open: (Pane) -> Void
     let onHeight: (CGFloat) -> Void
 
@@ -105,7 +116,7 @@ struct PaneGrid: View {
                         .foregroundStyle(.secondary)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96))], spacing: 8) {
                         ForEach(allPanes.filter { $0.category == category }) { pane in
-                            PaneIcon(pane: pane, query: query) { open(pane) }
+                            PaneIcon(pane: pane, query: query, selected: !query.isEmpty && pane.id == selection) { open(pane) }
                         }
                     }
                 }
@@ -122,6 +133,7 @@ struct PaneGrid: View {
 struct PaneIcon: View {
     let pane: Pane
     let query: String
+    let selected: Bool
     let action: () -> Void
 
     private var highlighted: Bool { !query.isEmpty && pane.matches(query) }
@@ -137,10 +149,22 @@ struct PaneIcon: View {
                             Circle().fill(.white).frame(width: 84, height: 84).blur(radius: 10)
                         }
                     }
-                Text(pane.title)
-                    .font(.caption)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2, reservesSpace: true)
+                ZStack(alignment: .top) {
+                    // Hidden copy keeps every label two lines tall.
+                    Text(pane.title).lineLimit(2, reservesSpace: true).hidden()
+                    Text(pane.title)
+                        .lineLimit(2)
+                        .foregroundStyle(selected ? .white : .primary)
+                        // Selection highlight hugs the text, like a selected Finder icon.
+                        .background {
+                            if selected {
+                                RoundedRectangle(cornerRadius: 5).fill(Color.accentColor)
+                                    .padding(.horizontal, -4).padding(.vertical, -1)
+                            }
+                        }
+                }
+                .font(.caption)
+                .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
             .padding(8)

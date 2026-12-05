@@ -12,7 +12,7 @@ The first time you open it, macOS asks whether to open an app downloaded from th
 
 Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) for what's next.
 
-Press ⌘F to jump to the search field: type to spotlight matching icons, then press Return to open the best match. ⌘[ and ⌘] go back and forward through the panes you've visited, and ⌘L or Escape returns to the icon grid.
+Press ⌘F to jump to the search field: type to spotlight matching icons, press Tab or the arrow keys to move between matches, then press Return to open the selected one. ⌘[ and ⌘] go back and forward through the panes you've visited, and ⌘L or Escape returns to the icon grid.
 
 ## Why
 
