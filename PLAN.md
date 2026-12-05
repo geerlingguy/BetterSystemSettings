@@ -47,8 +47,9 @@
    - [x] Software Update (available updates, check now, automatic update options; no installing)
    - [x] Time Machine (automatic backups, back up now, disks list; no choosing a disk)
    - [x] Accessibility (display options and pointer size; no VoiceOver, Zoom, or the rest)
+   - [x] Privacy & Security (read-only status with a link to System Settings)
 5. Placeholder for now
-   - Apple Account, Notifications, Privacy & Security, Startup Disk
+   - Apple Account, Notifications, Startup Disk
 
 ## Shell to-do
 
