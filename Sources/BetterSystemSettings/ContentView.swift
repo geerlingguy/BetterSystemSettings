@@ -4,17 +4,11 @@ import SwiftUI
 struct ContentView: View {
     @State private var path: [String] = []
     @State private var query = ""
-
-    private var suggestions: [String] {
-        guard !query.isEmpty else { return [] }
-        let terms = allPanes.flatMap { [$0.title] + $0.searchTerms }
-            .filter { $0.localizedCaseInsensitiveContains(query) }
-        return Array(Set(terms).sorted().prefix(8))
-    }
+    @State private var fitted = false
 
     var body: some View {
         NavigationStack(path: $path) {
-            PaneGrid(query: query, open: open)
+            PaneGrid(query: query, open: open, onHeight: fitWindow)
                 .navigationTitle("Better System Settings")
                 .navigationDestination(for: String.self) { id in
                     if let pane = allPanes.first(where: { $0.id == id }) {
@@ -27,25 +21,49 @@ struct ContentView: View {
                 Button("Show All", systemImage: "square.grid.4x3.fill") { path = [] }
                     .disabled(path.isEmpty)
             }
-        }
-        .searchable(text: $query, prompt: "Search")
-        .searchSuggestions {
-            ForEach(suggestions, id: \.self) { term in
-                Text(term).searchCompletion(term)
+            ToolbarItem(placement: .primaryAction) {
+                SearchField(text: $query) {
+                    // Title matches win over search-term matches.
+                    let pane = allPanes.first { $0.title.localizedCaseInsensitiveContains(query) }
+                        ?? allPanes.first { $0.matches(query) }
+                    if let pane { open(pane) }
+                }
+                .frame(width: 200)
             }
         }
-        .onSubmit(of: .search) {
-            if let pane = allPanes.first(where: { $0.matches(query) }) { open(pane) }
+        .background {
+            Button("Find") { SearchField.focus() }
+                .keyboardShortcut("f", modifiers: .command)
+                .opacity(0)
         }
-        .frame(minWidth: 660, minHeight: 480)
+        .frame(minWidth: 660, minHeight: 300)
+        // Searching from inside a pane goes back to the grid.
+        .onChange(of: query) {
+            if !query.isEmpty { path = [] }
+        }
     }
 
     private func open(_ pane: Pane) {
         query = ""
-        if pane.content != nil {
-            path = [pane.id]
-        } else if let url = pane.settingsURL {
-            NSWorkspace.shared.open(url)
+        path = [pane.id]
+    }
+
+    // Grows the window once at launch so every icon is visible, capped to the screen.
+    private func fitWindow(toGridHeight gridHeight: CGFloat) {
+        guard !fitted, gridHeight > 0 else { return }
+        fitted = true
+        DispatchQueue.main.async {
+            guard let window = NSApp.windows.first(where: { $0.canBecomeMain }),
+                  let visible = window.screen?.visibleFrame else { return }
+            let chrome = window.frame.height - window.contentLayoutRect.height
+            let height = min(gridHeight + chrome, visible.height)
+            let top = min(window.frame.maxY, visible.maxY)
+            let frame = NSRect(
+                x: window.frame.minX, y: max(visible.minY, top - height),
+                width: window.frame.width, height: height
+            )
+            window.setFrame(frame, display: true)
+            SearchField.focus()
         }
     }
 }
@@ -53,11 +71,13 @@ struct ContentView: View {
 struct PaneGrid: View {
     let query: String
     let open: (Pane) -> Void
+    let onHeight: (CGFloat) -> Void
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Pane.Category.allCases, id: \.self) { category in
+                    if category != Pane.Category.allCases.first { Divider() }
                     Text(category.rawValue)
                         .font(.headline)
                         .foregroundStyle(.secondary)
@@ -66,10 +86,10 @@ struct PaneGrid: View {
                             PaneIcon(pane: pane, query: query) { open(pane) }
                         }
                     }
-                    Divider()
                 }
             }
             .padding()
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
         }
     }
 }
@@ -85,9 +105,15 @@ struct PaneIcon: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                Image(systemName: pane.symbol)
-                    .font(.system(size: 30))
-                    .frame(height: 38)
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(pane.color.gradient)
+                    .frame(width: 48, height: 48)
+                    .overlay {
+                        Image(systemName: pane.symbol)
+                            .font(.system(size: 24, weight: .medium))
+                            .foregroundStyle(.white)
+                    }
+                    .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
                 Text(pane.title)
                     .font(.caption)
                     .multilineTextAlignment(.center)
@@ -98,15 +124,6 @@ struct PaneIcon: View {
             .background {
                 if highlighted {
                     RoundedRectangle(cornerRadius: 12).fill(Color.accentColor.opacity(0.3))
-                }
-            }
-            // Marks icons that still open System Settings.
-            .overlay(alignment: .topTrailing) {
-                if pane.content == nil {
-                    Image(systemName: "arrow.up.forward")
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-                        .padding(6)
                 }
             }
             .contentShape(Rectangle())
@@ -121,14 +138,14 @@ struct PaneDetail: View {
     let pane: Pane
 
     var body: some View {
-        VStack(spacing: 0) {
-            pane.content?()
-            if let url = pane.settingsURL {
-                HStack {
-                    Spacer()
-                    Button("Open in System Settings…") { NSWorkspace.shared.open(url) }
-                }
-                .padding()
+        Group {
+            if let content = pane.content {
+                content()
+            } else {
+                Text("Not implemented yet")
+                    .font(.title2)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .navigationTitle(pane.title)

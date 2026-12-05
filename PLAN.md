@@ -11,12 +11,14 @@
 ## Architecture
 
 - Swift package, SwiftUI, no sandbox
-- `Pane.swift`: id, title, symbol, category, search terms, view, System Settings link
+- `Pane.swift`: id, title, symbol, color, category, search terms, view
+- `SearchField.swift`: native toolbar search field
 - `Registry.swift`: the one list of panes shown in the grid
 - `Helpers/Defaults.swift`: read/write another preferences domain
 - `Helpers/Shell.swift`: run `pmset`, `networksetup`, `scutil`, etc.
 - Privileged helper: add only when a pane needs root
-- Unbuilt panes are redirects that open System Settings
+- Unbuilt panes show a "Not implemented yet" placeholder
+- Icons are colored tiles with SF Symbols; the window grows at launch to fit the whole grid
 
 ## Panes
 
@@ -36,13 +38,11 @@
    - [ ] Date & Time
    - [ ] Network
    - [ ] Sharing
-4. Redirect only
+4. Placeholder for now (need access only Apple's own apps have)
    - Apple Account, Software Update, Users & Groups, Startup Disk, Time Machine
 
 ## Shell to-do
 
-- [ ] Verify each redirect ID on macOS 26 and 27
-- [ ] Search suggestion opens its pane directly
 - [ ] Back/forward history
 - [ ] App icon
 - [ ] Apply Dock changes without restarting the Dock

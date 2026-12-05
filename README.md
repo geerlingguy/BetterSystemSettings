@@ -2,7 +2,9 @@
 
 A System Preferences-style settings app for macOS 26+: a grid of top-level icons, search that highlights the matching icons, and the most useful settings inside each pane.
 
-Icons marked with a small arrow aren't built yet and open the matching pane in System Settings. See [PLAN.md](PLAN.md) for what's next.
+Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) for what's next.
+
+The search field has focus at launch (or press ⌘F): type to highlight matching icons, then press Return to open the best match.
 
 ## Build
 
@@ -20,7 +22,7 @@ Every push to `main` and every pull request also builds the app in GitHub Action
 ## Add a pane
 
 1. Create `Sources/BetterSystemSettings/Panes/<Name>/<Name>Pane.swift` (copy `Panes/Dock/DockPane.swift`).
-2. Define `static let <name>` in an `extension Pane`, with its search terms and view.
-3. Swap its redirect entry in `Registry.swift` for `.<name>`.
+2. Define `static let <name>` in an `extension Pane`, with its symbol, color, search terms, and view.
+3. Swap its placeholder entry in `Registry.swift` for `.<name>`.
 
 Panes read live system state every time they appear and never cache it.

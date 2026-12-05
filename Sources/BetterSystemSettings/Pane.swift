@@ -11,38 +11,11 @@ struct Pane: Identifiable {
     let id: String
     let title: String
     let symbol: String
+    let color: Color
     let category: Category
-    let searchTerms: [String]
-    let settingsURL: URL?
-    // nil means the icon just opens System Settings.
-    let content: (() -> AnyView)?
-
-    init<V: View>(
-        id: String, title: String, symbol: String, category: Category,
-        searchTerms: [String] = [], settingsID: String? = nil,
-        @ViewBuilder content: @escaping () -> V
-    ) {
-        self.id = id
-        self.title = title
-        self.symbol = symbol
-        self.category = category
-        self.searchTerms = searchTerms
-        self.settingsURL = settingsID.flatMap { URL(string: "x-apple.systempreferences:\($0)") }
-        self.content = { AnyView(content()) }
-    }
-
-    init(
-        redirect id: String, title: String, symbol: String, category: Category,
-        searchTerms: [String] = [], settingsID: String
-    ) {
-        self.id = id
-        self.title = title
-        self.symbol = symbol
-        self.category = category
-        self.searchTerms = searchTerms
-        self.settingsURL = URL(string: "x-apple.systempreferences:\(settingsID)")
-        self.content = nil
-    }
+    var searchTerms: [String] = []
+    // nil shows the "Not implemented yet" placeholder.
+    var content: (() -> AnyView)? = nil
 
     func matches(_ query: String) -> Bool {
         title.localizedCaseInsensitiveContains(query)

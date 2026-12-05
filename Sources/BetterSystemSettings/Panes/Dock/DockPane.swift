@@ -3,13 +3,13 @@ import SwiftUI
 
 extension Pane {
     static let dock = Pane(
-        id: "dock", title: "Dock", symbol: "dock.rectangle", category: .personal,
+        id: "dock", title: "Dock", symbol: "dock.rectangle", color: .black, category: .personal,
         searchTerms: [
             "Dock size", "Magnification", "Position on screen", "Minimize effect",
             "Automatically hide the Dock", "Recent applications",
         ],
-        settingsID: "com.apple.Desktop-Settings.extension"
-    ) { DockPane() }
+        content: { AnyView(DockPane()) }
+    )
 }
 
 struct DockPane: View {
