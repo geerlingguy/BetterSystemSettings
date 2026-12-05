@@ -25,9 +25,9 @@
 1. Template
    - [x] Dock
 2. Defaults-backed
-   - [ ] General
+   - [x] General
    - [ ] Mission Control
-   - [ ] Keyboard
+   - [x] Keyboard (modifier keys, shortcuts, and input sources not yet)
    - [ ] Mouse
    - [ ] Trackpad
    - [ ] Desktop & Screen Saver

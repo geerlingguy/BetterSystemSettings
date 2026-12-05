@@ -32,9 +32,9 @@ struct ContentView: View {
             }
         }
         .background {
-            Button("Find") { SearchField.focus() }
-                .keyboardShortcut("f", modifiers: .command)
-                .opacity(0)
+            // ⌘F and ⌘L both jump to the search field.
+            Button("Find") { SearchField.focus() }.keyboardShortcut("f").opacity(0)
+            Button("Find") { SearchField.focus() }.keyboardShortcut("l").opacity(0)
         }
         .frame(minWidth: 660, minHeight: 300)
         // Searching from inside a pane goes back to the grid.
@@ -63,7 +63,6 @@ struct ContentView: View {
                 width: window.frame.width, height: height
             )
             window.setFrame(frame, display: true)
-            SearchField.focus()
         }
     }
 }
@@ -91,6 +90,9 @@ struct PaneGrid: View {
             .padding()
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
         }
+        // Darkens the grid so the spotlight on each match stands out.
+        .background(Color.black.opacity(query.isEmpty ? 0 : 0.5))
+        .animation(.easeOut(duration: 0.15), value: query.isEmpty)
     }
 }
 
@@ -116,6 +118,7 @@ struct PaneIcon: View {
                     .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
                 Text(pane.title)
                     .font(.caption)
+                    .foregroundStyle(highlighted ? Color.black : Color.primary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2, reservesSpace: true)
             }
@@ -123,13 +126,13 @@ struct PaneIcon: View {
             .padding(8)
             .background {
                 if highlighted {
-                    RoundedRectangle(cornerRadius: 12).fill(Color.accentColor.opacity(0.3))
+                    Ellipse().fill(.white).blur(radius: 10)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .opacity(dimmed ? 0.25 : 1)
+        .opacity(dimmed ? 0.4 : 1)
         .animation(.easeOut(duration: 0.15), value: query)
     }
 }
