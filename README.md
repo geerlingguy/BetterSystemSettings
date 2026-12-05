@@ -4,7 +4,13 @@ A System Preferences-style settings app for macOS 26+: a grid of top-level icons
 
 Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) for what's next.
 
-The search field has focus at launch (or press ⌘F): type to highlight matching icons, then press Return to open the best match.
+Press ⌘F or ⌘L to jump to the search field: type to spotlight matching icons, then press Return to open the best match.
+
+![Icon grid](images/grid.png)
+
+![Searching for "scroll"](images/search.png)
+
+![Dock pane](images/dock.png)
 
 ## Build
 

@@ -1,8 +1,7 @@
 // Every icon in the grid. Give a pane `content` (see Panes/Dock) to implement it.
 let allPanes: [Pane] = [
     // Personal
-    Pane(id: "general", title: "General", symbol: "gearshape.fill", color: .gray, category: .personal,
-         searchTerms: ["Appearance", "Dark mode", "Accent color", "Scroll bars"]),
+    .general,
     Pane(id: "desktop", title: "Desktop & Screen Saver", symbol: "photo.fill", color: .cyan, category: .personal,
          searchTerms: ["Wallpaper", "Screen saver"]),
     .dock,
@@ -18,8 +17,7 @@ let allPanes: [Pane] = [
          searchTerms: ["Resolution", "Brightness", "Arrangement", "Night Shift"]),
     Pane(id: "energy", title: "Energy Saver", symbol: "bolt.fill", color: .green, category: .hardware,
          searchTerms: ["Sleep", "Battery", "Wake"]),
-    Pane(id: "keyboard", title: "Keyboard", symbol: "keyboard.fill", color: .gray, category: .hardware,
-         searchTerms: ["Key repeat", "Shortcuts", "Modifier keys", "Input sources"]),
+    .keyboard,
     Pane(id: "mouse", title: "Mouse", symbol: "computermouse.fill", color: .teal, category: .hardware,
          searchTerms: ["Tracking speed", "Scroll direction", "Double-click"]),
     Pane(id: "trackpad", title: "Trackpad", symbol: "hand.point.up.left.fill", color: .mint, category: .hardware,
