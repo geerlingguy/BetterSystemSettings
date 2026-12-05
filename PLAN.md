@@ -34,9 +34,9 @@
    - [x] Desktop & Screen Saver (desktop picture and solid colors only; no screen saver yet)
 3. Public API
    - [x] Sound
-   - [ ] Displays
-   - [ ] Energy Saver
-   - [ ] Date & Time
+   - [x] Displays (resolution and brightness; arrangement, Night Shift, and rotation not yet)
+   - [x] Energy Saver
+   - [x] Date & Time (no manual date and time setting yet)
    - [ ] Network
    - [ ] Sharing
 4. Placeholder for now (need access only Apple's own apps have)

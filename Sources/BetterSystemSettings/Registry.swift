@@ -12,10 +12,8 @@ let allPanes: [Pane] = [
     Pane(id: "privacy-security", title: "Privacy & Security", symbol: "hand.raised.fill", color: .blue, category: .personal),
 
     // Hardware
-    Pane(id: "displays", title: "Displays", symbol: "display", color: .blue, category: .hardware,
-         searchTerms: ["Resolution", "Brightness", "Arrangement", "Night Shift"]),
-    Pane(id: "energy", title: "Energy Saver", symbol: "bolt.fill", color: .green, category: .hardware,
-         searchTerms: ["Sleep", "Battery", "Wake"]),
+    .displays,
+    .energy,
     .keyboard,
     .mouse,
     .trackpad,
@@ -35,8 +33,7 @@ let allPanes: [Pane] = [
     // System
     Pane(id: "users", title: "Users & Groups", symbol: "person.2.fill", color: .blue, category: .system,
          searchTerms: ["Accounts", "Login items"]),
-    Pane(id: "date-time", title: "Date & Time", symbol: "clock.fill", color: .orange, category: .system,
-         searchTerms: ["Time zone", "Time server", "NTP", "24-hour"]),
+    .dateTime,
     Pane(id: "software-update", title: "Software Update", symbol: "arrow.triangle.2.circlepath", color: .gray, category: .system),
     Pane(id: "time-machine", title: "Time Machine", symbol: "clock.arrow.circlepath", color: .teal, category: .system,
          searchTerms: ["Backup"]),
