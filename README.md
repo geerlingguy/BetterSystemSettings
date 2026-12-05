@@ -37,7 +37,13 @@ Every push to `main` and every pull request also builds the app in GitHub Action
 
 ## Release
 
-Push a version tag like `0.1.0` and GitHub Actions builds the app with that version number and publishes a GitHub Release with `BetterSystemSettings.zip` attached.
+Push a version tag like `0.1.0` and GitHub Actions builds the app with that version number, signs it with a Developer ID certificate, has Apple notarize it, and publishes a GitHub Release with `BetterSystemSettings.zip` attached.
+
+Signing needs these repository secrets:
+
+- `DEVELOPER_ID_P12`: the Developer ID Application certificate and its private key, exported as a `.p12` and base64-encoded
+- `DEVELOPER_ID_P12_PASSWORD`: the `.p12` export password
+- `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`, `NOTARY_KEY_P8`: an App Store Connect API key for notarization
 
 ## Add a pane
 
