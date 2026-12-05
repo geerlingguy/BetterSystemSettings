@@ -25,6 +25,10 @@ Or open `Package.swift` in Xcode and run.
 
 Every push to `main` and every pull request also builds the app in GitHub Actions; the zipped app is attached to the workflow run as the `BetterSystemSettings` artifact.
 
+## Release
+
+Push a version tag like `0.1.0` and GitHub Actions builds the app with that version number and publishes a GitHub Release with `BetterSystemSettings.zip` attached.
+
 ## Add a pane
 
 1. Create `Sources/BetterSystemSettings/Panes/<Name>/<Name>Pane.swift` (copy `Panes/Dock/DockPane.swift`).

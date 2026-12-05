@@ -3,16 +3,26 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
   pull_request:
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
+      - if: github.ref_type == 'tag'
+        run: /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $GITHUB_REF_NAME" Support/Info.plist
       - run: ./scripts/build-app.sh
       - run: ditto -c -k --keepParent build/BetterSystemSettings.app BetterSystemSettings.zip
       - uses: actions/upload-artifact@v7
         with:
           name: BetterSystemSettings
           path: BetterSystemSettings.zip
+      - if: github.ref_type == 'tag'
+        run: gh release create "$GITHUB_REF_NAME" BetterSystemSettings.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
