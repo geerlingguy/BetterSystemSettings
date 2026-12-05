@@ -39,8 +39,16 @@
    - [x] Date & Time (no manual date and time setting yet)
    - [x] Network (IPv4, DNS, and Wi-Fi power; no Wi-Fi network list, proxies, or VPN yet)
    - [x] Sharing (names, File Sharing, Screen Sharing, Remote Login)
-4. Placeholder for now (need access only Apple's own apps have)
-   - Apple Account, Privacy & Security, Software Update, Users & Groups, Startup Disk, Time Machine
+4. Partly built, limited by what macOS allows without Apple's own access
+   - [x] Print & Scan (list, default, pause, remove; adding opens Apple's Add Printer window)
+   - [x] Bluetooth (read-only: state and paired devices)
+   - [x] Spotlight (indexing per volume and rebuild; no search categories)
+   - [x] Users & Groups (list, guest login, login window style; no adding or changing users)
+   - [x] Software Update (available updates, check now, automatic update options; no installing)
+   - [x] Time Machine (automatic backups, back up now, disks list; no choosing a disk)
+   - [x] Accessibility (display options and pointer size; no VoiceOver, Zoom, or the rest)
+5. Placeholder for now
+   - Apple Account, Notifications, Privacy & Security, Startup Disk
 
 ## Shell to-do
 
