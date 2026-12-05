@@ -29,7 +29,7 @@ struct SoundPane: View {
         Form {
             Section("Output") {
                 devicePicker("Output device", input: false)
-                level("Output volume", Audio.volume, input: false)
+                level("Output volume", Audio.volume, input: false, onRelease: Self.playVolumeFeedback)
                 Toggle("Mute", isOn: Binding(
                     get: { Audio.get(output, kAudioDevicePropertyMute, kAudioObjectPropertyScopeOutput, default: UInt32(0)) != 0 },
                     set: {
@@ -49,6 +49,8 @@ struct SoundPane: View {
                 }
                 Slider(value: pref("com.apple.sound.beep.volume", 1.0), in: 0...1) {
                     Text("Alert volume")
+                } onEditingChanged: { editing in
+                    if !editing { playAlertSound() }
                 }
                 Toggle("Play user interface sound effects", isOn: flag("com.apple.sound.uiaudio.enabled", 1))
                 Toggle("Play feedback when volume is changed", isOn: flag("com.apple.sound.beep.feedback", 0))
@@ -82,7 +84,8 @@ struct SoundPane: View {
 
     // Slider for a 0-1 device property; disabled when the device doesn't offer it.
     private func level(
-        _ title: String, _ selector: AudioObjectPropertySelector, input: Bool, low: String = "", high: String = ""
+        _ title: String, _ selector: AudioObjectPropertySelector, input: Bool, low: String = "", high: String = "",
+        onRelease: @escaping () -> Void = {}
     ) -> some View {
         let device = Audio.defaultDevice(input: input)
         let scope = Audio.scope(input: input)
@@ -98,6 +101,8 @@ struct SoundPane: View {
             Text(low)
         } maximumValueLabel: {
             Text(high)
+        } onEditingChanged: { editing in
+            if !editing { onRelease() }
         }
         .disabled(!Audio.has(device, selector, scope))
     }
@@ -119,6 +124,8 @@ struct SoundPane: View {
                     }
                 ), in: 0...1)
                 .labelsHidden()
+                // Balance has no "amount", so the track stays plain on both sides of the thumb.
+                .tint(.clear)
                 // Center mark, drawn behind the track.
                 .background { Rectangle().fill(.secondary).frame(width: 2, height: 14) }
                 Text("Right")
@@ -127,6 +134,21 @@ struct SoundPane: View {
             .font(.callout)
         }
         .disabled(!available)
+        .opacity(available ? 1 : 0.4)
+    }
+
+    // The sound macOS plays when the volume keys are pressed.
+    private static func playVolumeFeedback() {
+        let path = "/System/Library/LoginPlugins/BezelServices.loginPlugin/Contents/Resources/volume.aiff"
+        if NSSound(contentsOfFile: path, byReference: true)?.play() != true { NSSound.beep() }
+    }
+
+    // Plays the chosen alert sound at the alert volume.
+    private func playAlertSound() {
+        let path = Defaults.value("com.apple.sound.beep.sound", Defaults.global, default: "\(Self.soundsFolder)/Tink.aiff")
+        let sound = NSSound(contentsOfFile: path, byReference: true)
+        sound?.volume = Float(Defaults.value("com.apple.sound.beep.volume", Defaults.global, default: 1.0))
+        sound?.play()
     }
 
     private var alertSound: Binding<String> {

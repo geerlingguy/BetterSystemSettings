@@ -1,3 +1,4 @@
+import CoreWLAN
 import SwiftUI
 
 extension Pane {
@@ -157,7 +158,9 @@ struct NetworkPane: View {
         Section("Hardware") {
             LabeledContent("MAC address", value: saved.macAddress)
             LabeledContent("Link speed", value: saved.speed)
-            LabeledContent("Duplex", value: saved.duplex)
+            if settings.wifiOn == nil {
+                LabeledContent("Duplex", value: saved.duplex)
+            }
             LabeledContent("MTU", value: saved.mtu)
         }
     }
@@ -298,6 +301,9 @@ struct NetworkSettings: Equatable {
         settings.search = Network.list("-getsearchdomains", service.name)
         if service.port == "Wi-Fi" {
             settings.wifiOn = Network.run("-getairportpower", service.device).contains(": On")
+            // Wi-Fi has no fixed media type, so its speed is the current transmit rate.
+            let rate = CWWiFiClient.shared().interface(withName: service.device)?.transmitRate() ?? 0
+            settings.speed = rate > 0 ? "\(Int(rate)) Mbit/s" : "Unknown"
         }
         return settings
     }
