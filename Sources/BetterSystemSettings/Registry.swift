@@ -11,6 +11,7 @@ let allPanes: [Pane] = [
          searchTerms: ["Search results"]),
     Pane(id: "notifications", title: "Notifications", symbol: "bell.badge.fill", color: .red, category: .personal,
          searchTerms: ["Alerts", "Banners", "Do Not Disturb"]),
+    Pane(id: "privacy-security", title: "Privacy & Security", symbol: "hand.raised.fill", color: .blue, category: .personal),
 
     // Hardware
     Pane(id: "displays", title: "Displays", symbol: "display", color: .blue, category: .hardware,
@@ -18,14 +19,11 @@ let allPanes: [Pane] = [
     Pane(id: "energy", title: "Energy Saver", symbol: "bolt.fill", color: .green, category: .hardware,
          searchTerms: ["Sleep", "Battery", "Wake"]),
     .keyboard,
-    Pane(id: "mouse", title: "Mouse", symbol: "computermouse.fill", color: .teal, category: .hardware,
-         searchTerms: ["Tracking speed", "Scroll direction", "Double-click"]),
-    Pane(id: "trackpad", title: "Trackpad", symbol: "hand.point.up.left.fill", color: .mint, category: .hardware,
-         searchTerms: ["Tap to click", "Gestures", "Scroll direction"]),
+    .mouse,
+    .trackpad,
     Pane(id: "printers", title: "Print & Scan", symbol: "printer.fill", color: .brown, category: .hardware,
          searchTerms: ["Printers", "Scanners"]),
-    Pane(id: "sound", title: "Sound", symbol: "speaker.wave.2.fill", color: .pink, category: .hardware,
-         searchTerms: ["Volume", "Output", "Input", "Alert sound"]),
+    .sound,
 
     // Internet & Wireless
     Pane(id: "apple-account", title: "Apple Account", symbol: "person.crop.circle.fill", color: .gray, category: .internet,

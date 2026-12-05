@@ -1,0 +1,115 @@
+import AppKit
+import CoreAudio
+import SwiftUI
+
+extension Pane {
+    static let sound = Pane(
+        id: "sound", title: "Sound", symbol: "speaker.wave.2.fill", color: .pink, category: .hardware,
+        searchTerms: [
+            "Volume", "Output", "Input", "Microphone", "Speakers", "Mute", "Balance", "Alert sound", "Sound effects",
+        ],
+        content: { AnyView(SoundPane()) }
+    )
+}
+
+struct SoundPane: View {
+    // Bumped every second and after each write so the form re-reads the devices.
+    @State private var refresh = 0
+    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    private static let soundsFolder = "/System/Library/Sounds"
+    private static let alertSounds = ((try? FileManager.default.contentsOfDirectory(atPath: soundsFolder)) ?? [])
+        .filter { $0.hasSuffix(".aiff") }
+        .map { String($0.dropLast(5)) }
+        .sorted()
+
+    var body: some View {
+        let _ = refresh
+        let output = Audio.defaultDevice(input: false)
+        Form {
+            Section("Output") {
+                devicePicker("Output device", input: false)
+                level("Output volume", Audio.volume, input: false)
+                Toggle("Mute", isOn: Binding(
+                    get: { Audio.get(output, kAudioDevicePropertyMute, kAudioObjectPropertyScopeOutput, default: UInt32(0)) != 0 },
+                    set: {
+                        Audio.set(output, kAudioDevicePropertyMute, kAudioObjectPropertyScopeOutput, UInt32($0 ? 1 : 0))
+                        refresh += 1
+                    }
+                ))
+                level("Balance", Audio.balance, input: false, low: "Left", high: "Right")
+            }
+            Section("Input") {
+                devicePicker("Input device", input: true)
+                level("Input volume", Audio.volume, input: true)
+            }
+            Section("Sound Effects") {
+                Picker("Alert sound", selection: alertSound) {
+                    ForEach(Self.alertSounds, id: \.self) { Text($0).tag($0) }
+                }
+                Slider(value: pref("com.apple.sound.beep.volume", 1.0), in: 0...1) {
+                    Text("Alert volume")
+                }
+                Toggle("Play user interface sound effects", isOn: flag("com.apple.sound.uiaudio.enabled", 1))
+                Toggle("Play feedback when volume is changed", isOn: flag("com.apple.sound.beep.feedback", 0))
+            }
+        }
+        .formStyle(.grouped)
+        .onReceive(timer) { _ in refresh += 1 }
+    }
+
+    private func devicePicker(_ title: String, input: Bool) -> some View {
+        Picker(title, selection: Binding(
+            get: { Audio.defaultDevice(input: input) },
+            set: {
+                Audio.setDefaultDevice($0, input: input)
+                refresh += 1
+            }
+        )) {
+            ForEach(Audio.devices(input: input)) { Text($0.name).tag($0.id) }
+        }
+    }
+
+    // Slider for a 0-1 device property; disabled when the device doesn't offer it.
+    private func level(
+        _ title: String, _ selector: AudioObjectPropertySelector, input: Bool, low: String = "", high: String = ""
+    ) -> some View {
+        let device = Audio.defaultDevice(input: input)
+        let scope = Audio.scope(input: input)
+        return Slider(value: Binding<Double>(
+            get: { Double(Audio.get(device, selector, scope, default: Float32(0))) },
+            set: {
+                Audio.set(device, selector, scope, Float32($0))
+                refresh += 1
+            }
+        ), in: 0...1) {
+            Text(title)
+        } minimumValueLabel: {
+            Text(low)
+        } maximumValueLabel: {
+            Text(high)
+        }
+        .disabled(!Audio.has(device, selector, scope))
+    }
+
+    private var alertSound: Binding<String> {
+        let path = pref("com.apple.sound.beep.sound", "\(Self.soundsFolder)/Tink.aiff")
+        return Binding(
+            get: { URL(fileURLWithPath: path.wrappedValue).deletingPathExtension().lastPathComponent },
+            set: {
+                path.wrappedValue = "\(Self.soundsFolder)/\($0).aiff"
+                NSSound(contentsOfFile: path.wrappedValue, byReference: true)?.play()
+            }
+        )
+    }
+
+    private func pref<T>(_ key: String, _ fallback: T) -> Binding<T> {
+        Defaults.binding(key, Defaults.global, default: fallback) { refresh += 1 }
+    }
+
+    // These keys store 0 or 1 instead of a boolean.
+    private func flag(_ key: String, _ fallback: Int) -> Binding<Bool> {
+        let stored = pref(key, fallback)
+        return Binding(get: { stored.wrappedValue != 0 }, set: { stored.wrappedValue = $0 ? 1 : 0 })
+    }
+}

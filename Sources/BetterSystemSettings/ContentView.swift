@@ -116,19 +116,19 @@ struct PaneIcon: View {
                             .foregroundStyle(.white)
                     }
                     .shadow(color: .black.opacity(0.2), radius: 1.5, y: 1)
+                    // Spotlight centered on the icon, like classic System Preferences.
+                    .background {
+                        if highlighted {
+                            Circle().fill(.white).frame(width: 84, height: 84).blur(radius: 10)
+                        }
+                    }
                 Text(pane.title)
                     .font(.caption)
-                    .foregroundStyle(highlighted ? Color.black : Color.primary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2, reservesSpace: true)
             }
             .frame(maxWidth: .infinity)
             .padding(8)
-            .background {
-                if highlighted {
-                    Ellipse().fill(.white).blur(radius: 10)
-                }
-            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -59,7 +59,7 @@ struct DockPane: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in load() }
     }
 
-    // Writes only on user changes, so loading state never restarts the Dock.
+    // Writes only on user changes, so loading state never touches the Dock.
     private func setting<T>(_ state: Binding<T>, _ key: String) -> Binding<T> {
         Binding(
             get: { state.wrappedValue },
@@ -71,26 +71,47 @@ struct DockPane: View {
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ key: String) -> some View {
-        Slider(value: value, in: 16...128) {
+        Slider(value: setting(value, key), in: Self.sizes) {
             Text(title)
         } minimumValueLabel: {
             Text("Small")
         } maximumValueLabel: {
             Text("Large")
-        } onEditingChanged: { editing in
-            if !editing { apply(value.wrappedValue, key) }
         }
+    }
+
+    private static let sizes = 16.0...128.0
+
+    private static func fraction(_ size: Double) -> Float {
+        Float((size - sizes.lowerBound) / (sizes.upperBound - sizes.lowerBound))
+    }
+
+    private static func size(_ fraction: Float?, default fallback: Double) -> Double {
+        fraction.map { sizes.lowerBound + Double($0) * (sizes.upperBound - sizes.lowerBound) } ?? fallback
     }
 
     private func apply(_ value: Any, _ key: String) {
         Defaults.set(value, key, domain)
-        Shell.run("/usr/bin/killall", "Dock")
+        switch (key, value) {
+        case ("tilesize", let size as Double): CoreDock.set("TileSize", size: Self.fraction(size))
+        case ("largesize", let size as Double): CoreDock.set("MagnificationSize", size: Self.fraction(size))
+        case ("magnification", let on as Bool): CoreDock.set("MagnificationEnabled", enabled: on)
+        case ("autohide", let on as Bool): CoreDock.set("AutoHideEnabled", enabled: on)
+        case ("minimize-to-application", let on as Bool): CoreDock.set("MinimizeInPlace", enabled: on)
+        case ("launchanim", let on as Bool): CoreDock.set("LaunchAnimationsEnabled", enabled: on)
+        // Orientation is 2 bottom, 3 left, 4 right; pinning 0 leaves it alone.
+        case ("orientation", let side as String): CoreDock.set("OrientationAndPinning", codes: ["bottom": 2, "left": 3, "right": 4][side] ?? 2, 0)
+        // Effect is 1 genie, 2 scale.
+        case ("mineffect", let effect as String): CoreDock.set("Effect", code: effect == "scale" ? 2 : 1)
+        // The remaining keys have no live call, so the Dock restarts.
+        default: Shell.run("/usr/bin/killall", "Dock")
+        }
     }
 
     private func load() {
-        size = Defaults.value("tilesize", domain, default: 48.0)
+        size = Self.size(CoreDock.tileSize, default: Defaults.value("tilesize", domain, default: 48.0))
         magnify = Defaults.value("magnification", domain, default: false)
-        magnifiedSize = Defaults.value("largesize", domain, default: 64.0)
+        magnifiedSize = Self.size(CoreDock.magnificationSize, default: Defaults.value("largesize", domain, default: 64.0))
         position = Defaults.value("orientation", domain, default: "bottom")
         minimizeEffect = Defaults.value("mineffect", domain, default: "genie")
         minimizeIntoIcon = Defaults.value("minimize-to-application", domain, default: false)
