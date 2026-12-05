@@ -3,6 +3,9 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var path: [String] = []
+    // Visited places in order; nil is the icon grid.
+    @State private var history: [String?] = [nil]
+    @State private var position = 0
     @State private var query = ""
     @State private var fitted = false
 
@@ -17,17 +20,23 @@ struct ContentView: View {
                 }
         }
         .toolbar {
-            ToolbarItem(placement: .navigation) {
-                Button("Show All", systemImage: "square.grid.4x3.fill") { path = [] }
+            ToolbarItemGroup(placement: .navigation) {
+                Button("Back", systemImage: "chevron.left") { step(-1) }
+                    .keyboardShortcut("[")
+                    .disabled(position == 0)
+                Button("Forward", systemImage: "chevron.right") { step(1) }
+                    .keyboardShortcut("]")
+                    .disabled(position == history.count - 1)
+                Button("Show All", systemImage: "square.grid.4x3.fill") { go(to: nil) }
                     .disabled(path.isEmpty)
             }
             ToolbarItem(placement: .primaryAction) {
-                SearchField(text: $query) {
+                SearchField(text: $query, onSubmit: {
                     // Title matches win over search-term matches.
                     let pane = allPanes.first { $0.title.localizedCaseInsensitiveContains(query) }
                         ?? allPanes.first { $0.matches(query) }
                     if let pane { open(pane) }
-                }
+                }, onEscape: { go(to: nil) })
                 .frame(width: 200)
             }
         }
@@ -35,17 +44,32 @@ struct ContentView: View {
             // ⌘F and ⌘L both jump to the search field.
             Button("Find") { SearchField.focus() }.keyboardShortcut("f").opacity(0)
             Button("Find") { SearchField.focus() }.keyboardShortcut("l").opacity(0)
+            // Escape returns to the icon grid.
+            Button("Show All") { go(to: nil) }.keyboardShortcut(.escape, modifiers: []).opacity(0)
         }
         .frame(minWidth: 660, minHeight: 300)
         // Searching from inside a pane goes back to the grid.
         .onChange(of: query) {
-            if !query.isEmpty { path = [] }
+            if !query.isEmpty { go(to: nil) }
         }
     }
 
     private func open(_ pane: Pane) {
         query = ""
-        path = [pane.id]
+        go(to: pane.id)
+    }
+
+    // Visiting somewhere new drops any forward history, like a web browser.
+    private func go(to place: String?) {
+        guard place != history[position] else { return }
+        history = Array(history[...position]) + [place]
+        position += 1
+        path = place.map { [$0] } ?? []
+    }
+
+    private func step(_ offset: Int) {
+        position += offset
+        path = history[position].map { [$0] } ?? []
     }
 
     // Grows the window once at launch so every icon is visible, capped to the screen.
@@ -152,5 +176,7 @@ struct PaneDetail: View {
             }
         }
         .navigationTitle(pane.title)
+        // The toolbar's own Back and Forward buttons replace this one.
+        .navigationBarBackButtonHidden(true)
     }
 }

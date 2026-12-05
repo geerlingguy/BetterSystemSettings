@@ -17,66 +17,124 @@ struct NetworkPane: View {
     @State private var settings = NetworkSettings()
     @State private var saved = NetworkSettings()
     @State private var message = ""
+    @State private var ordering = false
 
     private var service: NetworkService? { services.first { $0.name == selected } }
+
+    private static let rowHeight: CGFloat = 30
 
     var body: some View {
         Form {
             Section {
-                Picker("Service", selection: $selected) {
-                    ForEach(services) { Text($0.name).tag($0.name) }
-                }
-                if let service {
-                    LabeledContent("Status") {
-                        HStack(spacing: 6) {
-                            Circle().fill(saved.connected ? Color.green : Color.red).frame(width: 9, height: 9)
-                            Text(saved.connected ? "Connected" : "Not connected")
-                        }
-                    }
-                    LabeledContent("Interface", value: "\(service.port) (\(service.device))")
-                    LabeledContent("MAC address", value: saved.macAddress)
-                    if settings.wifiOn != nil {
-                        Toggle("Wi-Fi", isOn: Binding(get: { settings.wifiOn ?? false }, set: { settings.wifiOn = $0 }))
+                // Shows three to five services, in the order macOS tries them, and scrolls for more.
+                ScrollView {
+                    VStack(spacing: 0) {
+                        ForEach(services) { row($0) }
                     }
                 }
-            }
-            Section("IPv4") {
-                Picker("Configure IPv4", selection: $settings.manual) {
-                    Text("Using DHCP").tag(false)
-                    Text("Manually").tag(true)
-                }
-                Group {
-                    TextField("IP address", text: $settings.address)
-                    TextField("Subnet mask", text: $settings.mask)
-                    TextField("Router", text: $settings.router)
-                }
-                .disabled(!settings.manual)
-            }
-            Section {
-                TextField("DNS servers", text: $settings.dns, prompt: Text("Automatic"))
-                TextField("Search domains", text: $settings.search, prompt: Text("None"))
-            } header: {
-                Text("DNS")
-            } footer: {
-                Text("Separate entries with commas. Leave DNS servers empty to use the ones your network provides.")
-            }
-            Section {
+                .frame(height: CGFloat(min(max(services.count, 3), 5)) * Self.rowHeight)
                 HStack {
-                    Text(message).foregroundStyle(.red)
+                    Menu {
+                        if let service {
+                            Button(service.enabled ? "Make “\(service.name)” Inactive" : "Make “\(service.name)” Active") {
+                                Network.set("-setnetworkserviceenabled", service.name, [service.enabled ? "off" : "on"])
+                                reload()
+                            }
+                        }
+                        Button("Set Service Order…") { ordering = true }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .menuStyle(.borderlessButton)
+                    .fixedSize()
+                    .accessibilityLabel("Service actions")
                     Spacer()
-                    Button("Revert") { settings = saved }
-                    Button("Apply", action: apply)
                 }
-                .disabled(settings == saved)
+            }
+            if let service, service.enabled {
+                details(service)
+            } else if service != nil {
+                Section {
+                    Text("This service is inactive.").foregroundStyle(.secondary)
+                }
             }
         }
         .formStyle(.grouped)
-        .onAppear {
-            services = Network.services()
-            if service == nil { selected = services.first?.name ?? "" }
-            load()
-        }
+        .onAppear(perform: reload)
         .onChange(of: selected) { load() }
+        .sheet(isPresented: $ordering) {
+            ServiceOrderSheet(names: services.map(\.name)) { names in
+                Network.set("-ordernetworkservices", names[0], Array(names.dropFirst()))
+                reload()
+            }
+        }
+    }
+
+    private func row(_ service: NetworkService) -> some View {
+        Button {
+            selected = service.name
+        } label: {
+            HStack(spacing: 8) {
+                Circle().fill(service.statusColor).frame(width: 9, height: 9)
+                Text(service.name)
+                Spacer()
+                Text(service.status).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 8)
+            .frame(height: Self.rowHeight)
+            .background(
+                service.name == selected ? Color.accentColor.opacity(0.2) : Color.clear,
+                in: RoundedRectangle(cornerRadius: 6)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private func details(_ service: NetworkService) -> some View {
+        Section(service.name) {
+            LabeledContent("Interface", value: "\(service.port) (\(service.device))")
+            LabeledContent("MAC address", value: saved.macAddress)
+            if settings.wifiOn != nil {
+                Toggle("Wi-Fi", isOn: Binding(get: { settings.wifiOn ?? false }, set: { settings.wifiOn = $0 }))
+            }
+        }
+        Section("IPv4") {
+            Picker("Configure IPv4", selection: $settings.manual) {
+                Text("Using DHCP").tag(false)
+                Text("Manually").tag(true)
+            }
+            Group {
+                TextField("IP address", text: $settings.address)
+                TextField("Subnet mask", text: $settings.mask)
+                TextField("Router", text: $settings.router)
+            }
+            .disabled(!settings.manual)
+        }
+        Section {
+            TextField("DNS servers", text: $settings.dns, prompt: Text("Automatic"))
+            TextField("Search domains", text: $settings.search, prompt: Text("None"))
+        } header: {
+            Text("DNS")
+        } footer: {
+            Text("Separate entries with commas. Leave DNS servers empty to use the ones your network provides.")
+        }
+        Section {
+            HStack {
+                Text(message).foregroundStyle(.red)
+                Spacer()
+                Button("Revert") { settings = saved }
+                Button("Apply", action: apply)
+            }
+            .disabled(settings == saved)
+        }
+    }
+
+    private func reload() {
+        services = Network.services()
+        if service == nil { selected = services.first?.name ?? "" }
+        load()
     }
 
     private func load() {
@@ -104,7 +162,53 @@ struct NetworkPane: View {
         if let wifiOn = settings.wifiOn, wifiOn != saved.wifiOn {
             Network.set("-setairportpower", service.device, [wifiOn ? "on" : "off"])
         }
-        load()
+        reload()
+    }
+}
+
+// Reorders services by dragging or with the arrow buttons.
+struct ServiceOrderSheet: View {
+    @State var names: [String]
+    let onSave: ([String]) -> Void
+    @State private var selected: String?
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Service Order").font(.headline)
+            Text("macOS uses the first connected service in this list. Drag to reorder, or select a service and use the arrows.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            List(selection: $selected) {
+                ForEach(names, id: \.self) { Text($0) }
+                    .onMove { names.move(fromOffsets: $0, toOffset: $1) }
+            }
+            .frame(height: 180)
+            HStack {
+                Button("Move Up", systemImage: "chevron.up") { move(-1) }
+                    .disabled(index == nil || index == 0)
+                Button("Move Down", systemImage: "chevron.down") { move(1) }
+                    .disabled(index == nil || index == names.count - 1)
+                Spacer()
+                Button("Cancel") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("OK") {
+                    onSave(names)
+                    dismiss()
+                }
+                .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding()
+        .frame(width: 380)
+    }
+
+    private var index: Int? { selected.flatMap(names.firstIndex) }
+
+    private func move(_ offset: Int) {
+        guard let index else { return }
+        names.swapAt(index, index + offset)
     }
 }
 
@@ -112,11 +216,15 @@ struct NetworkService: Identifiable {
     let name: String
     let port: String
     let device: String
+    let enabled: Bool
+    let connected: Bool
     var id: String { name }
+
+    var status: String { !enabled ? "Inactive" : connected ? "Connected" : "Not connected" }
+    var statusColor: Color { !enabled ? .gray : connected ? .green : .red }
 }
 
 struct NetworkSettings: Equatable {
-    var connected = false
     var macAddress = ""
     var manual = false
     var address = ""
@@ -144,7 +252,6 @@ struct NetworkSettings: Equatable {
         }
         settings.dns = Network.list("-getdnsservers", service.name)
         settings.search = Network.list("-getsearchdomains", service.name)
-        settings.connected = Shell.run("/sbin/ifconfig", service.device).contains("status: active")
         if service.port == "Wi-Fi" {
             settings.wifiOn = Network.run("-getairportpower", service.device).contains(": On")
         }
@@ -162,19 +269,22 @@ enum Network {
         _ = Shell.execute("/usr/sbin/networksetup", [flag, target] + values)
     }
 
-    // Each service is "(1) Name" followed by "(Hardware Port: Port, Device: en0)".
+    // Each service is "(1) Name", or "(*) Name" when disabled, followed by "(Hardware Port: Port, Device: en0)".
     static func services() -> [NetworkService] {
         var services: [NetworkService] = []
-        var name: String?
+        var pending: (name: String, enabled: Bool)?
         for line in run("-listnetworkserviceorder").split(separator: "\n") {
-            if line.hasPrefix("(Hardware Port: "), let service = name {
+            if line.hasPrefix("(Hardware Port: "), let service = pending {
                 let fields = line.dropFirst(16).dropLast().components(separatedBy: ", Device: ")
                 if fields.count == 2, !fields[1].isEmpty {
-                    services.append(NetworkService(name: service, port: fields[0], device: fields[1]))
+                    let connected = service.enabled && Shell.run("/sbin/ifconfig", fields[1]).contains("status: active")
+                    services.append(NetworkService(
+                        name: service.name, port: fields[0], device: fields[1], enabled: service.enabled, connected: connected
+                    ))
                 }
-                name = nil
+                pending = nil
             } else if line.hasPrefix("("), let end = line.firstIndex(of: ")") {
-                name = line[line.index(after: end)...].trimmingCharacters(in: .whitespaces)
+                pending = (line[line.index(after: end)...].trimmingCharacters(in: .whitespaces), !line.hasPrefix("(*)"))
             }
         }
         return services

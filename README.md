@@ -1,10 +1,12 @@
 # Better System Settings
 
+<img src="images/icon.png" width="150" height="150" alt="Better System Settings icon">
+
 A System Preferences-style settings app for macOS 26+: a grid of top-level icons, search that highlights the matching icons, and the most useful settings inside each pane.
 
 Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) for what's next.
 
-Press ⌘F or ⌘L to jump to the search field: type to spotlight matching icons, then press Return to open the best match.
+Press ⌘F or ⌘L to jump to the search field: type to spotlight matching icons, then press Return to open the best match. ⌘[ and ⌘] go back and forward through the panes you've visited, and Escape returns to the icon grid.
 
 ## Why
 
@@ -29,7 +31,7 @@ open build/BetterSystemSettings.app
 
 Or open `Package.swift` in Xcode and run.
 
-The app icon is drawn by `scripts/make-icon.py` (needs Pillow), which rewrites `Support/AppIcon.icns`.
+The app icon is drawn by `scripts/make-icon.py` (needs Pillow), which rewrites `Support/AppIcon.icns` and `images/icon.png`.
 
 Every push to `main` and every pull request also builds the app in GitHub Actions; the zipped app is attached to the workflow run as the `BetterSystemSettings` artifact.
 

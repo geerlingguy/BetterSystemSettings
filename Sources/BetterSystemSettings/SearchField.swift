@@ -5,6 +5,8 @@ import SwiftUI
 struct SearchField: NSViewRepresentable {
     @Binding var text: String
     let onSubmit: () -> Void
+    // Called when Escape is pressed with nothing typed.
+    let onEscape: () -> Void
 
     private static weak var current: NSSearchField?
 
@@ -38,9 +40,15 @@ struct SearchField: NSViewRepresentable {
         }
 
         func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-            guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
-            parent.onSubmit()
-            return true
+            if selector == #selector(NSResponder.insertNewline(_:)) {
+                parent.onSubmit()
+                return true
+            }
+            if selector == #selector(NSResponder.cancelOperation(_:)), control.stringValue.isEmpty {
+                parent.onEscape()
+                return true
+            }
+            return false
         }
     }
 }

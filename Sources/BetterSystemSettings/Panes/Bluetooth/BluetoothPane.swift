@@ -13,6 +13,7 @@ struct BluetoothPane: View {
 
     var body: some View {
         Form {
+            SystemSettingsNotice(paneID: "com.apple.BluetoothSettings")
             Section {
                 LabeledContent("Bluetooth", value: report.map { $0.isOn ? "On" : "Off" } ?? "…")
             }
@@ -30,8 +31,6 @@ struct BluetoothPane: View {
                 }
             } header: {
                 Text("Devices")
-            } footer: {
-                Text("Turning Bluetooth on or off, pairing, and connecting devices aren't implemented yet.")
             }
         }
         .formStyle(.grouped)
