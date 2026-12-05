@@ -69,6 +69,8 @@ struct ContentView: View {
 
     private func open(_ pane: Pane) {
         query = ""
+        // Leaves the search field so typing can't pull you back out of the pane.
+        NSApp.keyWindow?.makeFirstResponder(nil)
         go(to: pane.id)
     }
 

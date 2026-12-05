@@ -46,11 +46,13 @@ struct SearchField: NSViewRepresentable {
                 parent.onSubmit()
                 return true
             }
-            if selector == #selector(NSResponder.insertTab(_:)) || selector == #selector(NSResponder.moveDown(_:)) {
+            // With nothing typed, Tab moves on to the pane's controls as usual.
+            let searching = !control.stringValue.isEmpty
+            if searching, selector == #selector(NSResponder.insertTab(_:)) || selector == #selector(NSResponder.moveDown(_:)) {
                 parent.onMove(1)
                 return true
             }
-            if selector == #selector(NSResponder.insertBacktab(_:)) || selector == #selector(NSResponder.moveUp(_:)) {
+            if searching, selector == #selector(NSResponder.insertBacktab(_:)) || selector == #selector(NSResponder.moveUp(_:)) {
                 parent.onMove(-1)
                 return true
             }
