@@ -27,11 +27,11 @@
    - [x] Dock
 2. Defaults-backed
    - [x] General
-   - [ ] Mission Control
+   - [x] Mission Control (keyboard and mouse shortcuts not yet)
    - [x] Keyboard (modifier keys, shortcuts, and input sources not yet)
    - [x] Mouse
    - [x] Trackpad (More Gestures not yet; untested on a real trackpad)
-   - [ ] Desktop & Screen Saver
+   - [x] Desktop & Screen Saver (desktop picture and solid colors only; no screen saver yet)
 3. Public API
    - [x] Sound
    - [ ] Displays
@@ -45,4 +45,3 @@
 ## Shell to-do
 
 - [ ] Back/forward history
-- [ ] App icon
