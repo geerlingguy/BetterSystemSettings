@@ -41,10 +41,9 @@ struct ContentView: View {
             }
         }
         .background {
-            // ⌘F and ⌘L both jump to the search field.
             Button("Find") { SearchField.focus() }.keyboardShortcut("f").opacity(0)
-            Button("Find") { SearchField.focus() }.keyboardShortcut("l").opacity(0)
-            // Escape returns to the icon grid.
+            // ⌘L and Escape both return to the icon grid.
+            Button("Show All") { go(to: nil) }.keyboardShortcut("l").opacity(0)
             Button("Show All") { go(to: nil) }.keyboardShortcut(.escape, modifiers: []).opacity(0)
         }
         .frame(minWidth: 660, minHeight: 300)
