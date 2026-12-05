@@ -58,3 +58,11 @@ Signing needs these repository secrets:
 3. Swap its placeholder entry in `Registry.swift` for `.<name>`.
 
 Panes read live system state every time they appear and never cache it.
+
+## License
+
+MIT.
+
+## Author
+
+[Jeff Geerling](https://www.jeffgeerling.com), using AI assistance.
