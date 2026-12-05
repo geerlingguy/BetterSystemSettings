@@ -39,7 +39,7 @@ Or open `Package.swift` in Xcode and run.
 
 The app icon is drawn by `scripts/make-icon.py` (needs Pillow), which rewrites `Support/AppIcon.icns` and `images/icon.png`.
 
-Every push to `main` and every pull request also builds the app in GitHub Actions; the zipped app is attached to the workflow run as the `BetterSystemSettings` artifact.
+Every pull request also builds the app in GitHub Actions; the zipped app is attached to the workflow run as the `BetterSystemSettings` artifact.
 
 ## Release
 
