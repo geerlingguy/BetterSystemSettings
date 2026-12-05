@@ -6,7 +6,7 @@ A System Preferences-style settings app for macOS 26+: a grid of top-level icons
 
 Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) for what's next.
 
-Press ⌘F or ⌘L to jump to the search field: type to spotlight matching icons, then press Return to open the best match. ⌘[ and ⌘] go back and forward through the panes you've visited, and Escape returns to the icon grid.
+Press ⌘F to jump to the search field: type to spotlight matching icons, then press Return to open the best match. ⌘[ and ⌘] go back and forward through the panes you've visited, and ⌘L or Escape returns to the icon grid.
 
 ## Why
 
