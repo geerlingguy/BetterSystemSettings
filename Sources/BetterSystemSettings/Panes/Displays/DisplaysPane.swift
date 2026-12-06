@@ -4,7 +4,10 @@ import SwiftUI
 extension Pane {
     static let displays = Pane(
         id: "displays", title: "Displays", symbol: "display", color: .blue, category: .hardware,
-        searchTerms: ["Resolution", "Refresh rate", "Brightness", "HiDPI", "Scaled"],
+        searchTerms: [
+            "Resolution", "Refresh rate", "Brightness", "HiDPI", "Scaled", "Arrangement", "Mirror displays",
+            "Main display", "Menu bar", "Identify displays", "External display", "Monitor",
+        ],
         content: { AnyView(DisplaysPane()) }
     )
 }
@@ -12,25 +15,55 @@ extension Pane {
 struct DisplaysPane: View {
     // Bumped after each change so the form re-reads the displays.
     @State private var refresh = 0
-    // A resolution change waiting to be kept or reverted.
-    @State private var pending: (display: CGDirectDisplayID, previous: CGDisplayMode)?
+    // Modes to go back to if a change isn't kept.
+    @State private var pending: [CGDirectDisplayID: CGDisplayMode] = [:]
+    // Bumped on each mode change to restart the revert timer.
+    @State private var countdown = 0
 
     var body: some View {
         let _ = refresh
+        let displays = Display.all
         Form {
-            ForEach(NSScreen.screens, id: \.displayID) { screen in
-                let id = screen.displayID
-                Section(screen.localizedName) {
-                    Picker("Resolution", selection: mode(id)) {
-                        ForEach(Display.modes(id), id: \.ioDisplayModeID) { mode in
-                            Text(Display.label(mode)).tag(mode.ioDisplayModeID)
+            if Display.online.count > 1 {
+                Section {
+                    if displays.count > 1 {
+                        ArrangementView(displays: displays) { refresh += 1 }
+                            .frame(height: 200)
+                    }
+                    Toggle("Mirror displays", isOn: Binding(
+                        get: { Display.isMirrored },
+                        set: {
+                            Display.setMirrored($0)
+                            refresh += 1
+                        }
+                    ))
+                    if displays.count > 1 {
+                        Button("Identify Displays") { Display.identify(displays) }
+                    }
+                } header: {
+                    Text("Arrangement")
+                } footer: {
+                    if displays.count > 1 {
+                        Text("Drag a display to move it. Drag the menu bar to another display to make that the main display.")
+                    }
+                }
+            }
+            ForEach(displays) { display in
+                let rates = Display.rates(display.id)
+                Section(display.name) {
+                    Picker("Resolution", selection: resolution(display.id)) {
+                        ForEach(Display.resolutions(display.id), id: \.self) { Text($0.label).tag($0) }
+                    }
+                    if rates.count > 1 {
+                        Picker("Refresh rate", selection: rate(display.id)) {
+                            ForEach(rates, id: \.self) { Text("\($0) Hz").tag($0) }
                         }
                     }
-                    if let brightness = Display.brightness(id) {
+                    if let brightness = Display.brightness(display.id) {
                         Slider(value: Binding(
                             get: { Double(brightness) },
                             set: {
-                                Display.setBrightness(id, Float($0))
+                                Display.setBrightness(display.id, Float($0))
                                 refresh += 1
                             }
                         ), in: 0...1) {
@@ -42,88 +75,46 @@ struct DisplaysPane: View {
         }
         .formStyle(.grouped)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in refresh += 1 }
-        .alert("Keep this resolution?", isPresented: Binding(get: { pending != nil }, set: { _ in })) {
-            Button("Keep") { pending = nil }
+        .alert("Keep these display settings?", isPresented: Binding(get: { !pending.isEmpty }, set: { _ in })) {
+            Button("Keep") { pending = [:] }
             Button("Revert", role: .cancel, action: revert)
         } message: {
-            Text("The display will go back to its previous resolution in 15 seconds.")
+            Text("The display will go back to its previous settings in 15 seconds.")
         }
-        .task(id: pending?.previous.ioDisplayModeID) {
-            guard pending != nil else { return }
+        .task(id: countdown) {
+            guard !pending.isEmpty else { return }
             try? await Task.sleep(for: .seconds(15))
             if !Task.isCancelled { revert() }
         }
     }
 
-    private func mode(_ id: CGDirectDisplayID) -> Binding<Int32> {
+    private func resolution(_ id: CGDirectDisplayID) -> Binding<Display.Resolution> {
         Binding(
-            get: { CGDisplayCopyDisplayMode(id)?.ioDisplayModeID ?? 0 },
-            set: { newValue in
-                guard let previous = CGDisplayCopyDisplayMode(id),
-                      let mode = Display.modes(id).first(where: { $0.ioDisplayModeID == newValue }) else { return }
-                Display.set(mode, for: id)
-                pending = (id, previous)
-                refresh += 1
-            }
+            get: { Display.resolution(id) },
+            set: { change(id, to: Display.mode(id, $0, rate: Display.rate(id))) }
         )
     }
 
-    private func revert() {
-        if let pending { Display.set(pending.previous, for: pending.display) }
-        pending = nil
+    private func rate(_ id: CGDirectDisplayID) -> Binding<Int> {
+        Binding(
+            get: { Display.rate(id) },
+            set: { change(id, to: Display.mode(id, Display.resolution(id), rate: $0)) }
+        )
+    }
+
+    private func change(_ id: CGDirectDisplayID, to mode: CGDisplayMode?) {
+        guard let mode, let previous = CGDisplayCopyDisplayMode(id),
+              mode.ioDisplayModeID != previous.ioDisplayModeID else { return }
+        Display.set(mode, for: id)
+        // Keeps the oldest mode when a display changes twice before being kept.
+        if pending[id] == nil { pending[id] = previous }
+        countdown += 1
         refresh += 1
     }
-}
 
-extension NSScreen {
-    var displayID: CGDirectDisplayID {
-        deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? CGDirectDisplayID ?? 0
-    }
-}
-
-enum Display {
-    // Desktop-usable modes, largest first, one per label, always including the current mode.
-    static func modes(_ id: CGDirectDisplayID) -> [CGDisplayMode] {
-        let options = [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
-        let all = (CGDisplayCopyAllDisplayModes(id, options) as? [CGDisplayMode]) ?? []
-        let current = CGDisplayCopyDisplayMode(id)?.ioDisplayModeID
-        var labels = Set<String>()
-        return all
-            .filter { $0.isUsableForDesktopGUI() }
-            .sorted {
-                ($0.ioDisplayModeID == current ? 1 : 0, $0.width, $0.height, $0.pixelWidth, $0.refreshRate)
-                    > ($1.ioDisplayModeID == current ? 1 : 0, $1.width, $1.height, $1.pixelWidth, $1.refreshRate)
-            }
-            .filter { labels.insert(label($0)).inserted }
-            .sorted { ($0.width, $0.height, $0.pixelWidth, $0.refreshRate) > ($1.width, $1.height, $1.pixelWidth, $1.refreshRate) }
-    }
-
-    static func label(_ mode: CGDisplayMode) -> String {
-        "\(mode.width) × \(mode.height)"
-            + (mode.pixelWidth > mode.width ? " HiDPI" : "")
-            + (mode.refreshRate > 0 ? ", \(Int(mode.refreshRate.rounded())) Hz" : "")
-    }
-
-    static func set(_ mode: CGDisplayMode, for id: CGDirectDisplayID) {
-        var config: CGDisplayConfigRef?
-        guard CGBeginDisplayConfiguration(&config) == .success else { return }
-        CGConfigureDisplayWithDisplayMode(config, id, mode, nil)
-        CGCompleteDisplayConfiguration(config, .permanently)
-    }
-
-    // Private DisplayServices calls; they only work for built-in and Apple displays.
-    private static let services = dlopen("/System/Library/PrivateFrameworks/DisplayServices.framework/DisplayServices", RTLD_LAZY)
-
-    static func brightness(_ id: CGDirectDisplayID) -> Float? {
-        typealias Get = @convention(c) (CGDirectDisplayID, UnsafeMutablePointer<Float>) -> Int32
-        guard let symbol = dlsym(services, "DisplayServicesGetBrightness") else { return nil }
-        var value: Float = 0
-        return unsafeBitCast(symbol, to: Get.self)(id, &value) == 0 ? value : nil
-    }
-
-    static func setBrightness(_ id: CGDirectDisplayID, _ value: Float) {
-        typealias Set = @convention(c) (CGDirectDisplayID, Float) -> Int32
-        guard let symbol = dlsym(services, "DisplayServicesSetBrightness") else { return }
-        _ = unsafeBitCast(symbol, to: Set.self)(id, value)
+    private func revert() {
+        for (id, mode) in pending { Display.set(mode, for: id) }
+        pending = [:]
+        refresh += 1
     }
 }
