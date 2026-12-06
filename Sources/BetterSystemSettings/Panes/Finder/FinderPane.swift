@@ -17,9 +17,6 @@ extension Pane {
 struct FinderPane: View {
     // Bumped after each write so the form re-reads the preferences.
     @State private var refresh = 0
-    // Finder only reads its settings at launch.
-    @State private var needsRelaunch = false
-
     private let finder = "com.apple.finder"
     private let services = "com.apple.desktopservices"
     private static let library = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library")
@@ -76,25 +73,20 @@ struct FinderPane: View {
                     Text("Long")
                 }
             }
-            Section {
-                HStack {
-                    Text("Changes take effect when Finder relaunches.").foregroundStyle(.secondary)
-                    Spacer()
-                    Button("Relaunch Finder") {
-                        Shell.run("/usr/bin/killall", "Finder")
-                        needsRelaunch = false
-                    }
-                    .disabled(!needsRelaunch)
-                }
-            }
         }
         .formStyle(.grouped)
+        // Finder only reads its settings at launch.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if Relaunch.isPending(finder) {
+                RelaunchNotice(app: "Finder", bundleID: finder) { refresh += 1 }
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh += 1 }
     }
 
     private func flag<T>(_ key: String, _ fallback: T, _ domain: String = "com.apple.finder") -> Binding<T> {
         Defaults.binding(key, domain, default: fallback) {
-            needsRelaunch = true
+            Relaunch.mark(finder)
             refresh += 1
         }
     }
@@ -130,7 +122,7 @@ struct FinderPane: View {
         }
         Defaults.set(target == "choose" ? "PfLo" : target, "NewWindowTarget", finder)
         Defaults.set(folder.map { $0.absoluteString }, "NewWindowTargetPath", finder)
-        needsRelaunch = true
+        Relaunch.mark(finder)
         refresh += 1
     }
 
