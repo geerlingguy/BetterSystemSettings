@@ -14,6 +14,8 @@ Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) f
 
 Press ⌘F to jump to the search field: type to spotlight matching icons (brightest on the one Return opens), press Tab or the arrow keys to move between matches, then press Return to open the selected one. ⌘[ and ⌘] go back and forward through the panes you've visited, and ⌘L or Escape returns to the icon grid.
 
+File > Export… saves the settings this app manages to a property list, and File > Import… applies one. This is a draft feature: see the pull request for open questions.
+
 ## Why
 
 Apple killed System Preferences during the iOS-ification era of macOS, starting with macOS 13 Ventura in 2022. System Settings replaced it with a tablet-style sidebar of settings options, ruining decades of user familiarity with large icons, simple categories, and easy searchability. System Settings is still broken for desktop users—I feel lucky when I can actually find a setting I want. I usually end up searching Google to find where a setting exists now! So this project is an attempt to see what a modern macOS-style System Preferences could look like.
