@@ -37,7 +37,7 @@
    - [x] Screenshots (location, format, file names, shadow, floating thumbnail)
 3. Public API
    - [x] Sound
-   - [x] Displays (resolution and brightness; arrangement, Night Shift, and rotation not yet)
+   - [x] Displays (arrangement, main display, mirroring, identify, resolution, refresh rate, and brightness; Night Shift and rotation not yet)
    - [x] Energy Saver
    - [x] Date & Time (no manual date and time setting yet)
    - [x] Network (service list, order, and delete; IPv4, DNS, Wi-Fi power, and link details; no Wi-Fi network list, proxies, or VPN yet)
