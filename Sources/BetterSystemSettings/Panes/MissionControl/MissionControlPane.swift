@@ -14,6 +14,9 @@ struct MissionControlPane: View {
     @State private var refresh = 0
 
     private let dock = "com.apple.dock"
+    private let spaces = "com.apple.spaces"
+    // The value when this pane first opened; a different one is waiting on a logout.
+    private static let spansAtOpen = Defaults.value("spans-displays", "com.apple.spaces", default: false)
 
     private static let corners = [("Top left", "tl"), ("Top right", "tr"), ("Bottom left", "bl"), ("Bottom right", "br")]
     // Values the Dock stores for each hot corner action.
@@ -33,10 +36,8 @@ struct MissionControlPane: View {
                 ) { refresh += 1 })
                 Toggle("Group windows by application", isOn: dockFlag("expose-group-apps", false))
                 Toggle("Displays have separate Spaces", isOn: Defaults.binding(
-                    "spans-displays", "com.apple.spaces", default: false
+                    "spans-displays", spaces, default: false
                 ) { refresh += 1 }.inverted)
-            } footer: {
-                Text("Separate Spaces for displays takes effect after you log out.")
             }
             Section {
                 Picker("Animation speed", selection: animation) {
@@ -54,6 +55,11 @@ struct MissionControlPane: View {
             }
         }
         .formStyle(.grouped)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if Defaults.value("spans-displays", spaces, default: false) != Self.spansAtOpen {
+                PendingNotice(message: "Separate Spaces for displays takes effect after you log out.")
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh += 1 }
     }
 

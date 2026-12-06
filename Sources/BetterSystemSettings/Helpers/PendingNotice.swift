@@ -24,21 +24,18 @@ enum Relaunch {
     }
 }
 
-// Banner for the top of a pane while its app needs a relaunch.
-struct RelaunchNotice: View {
-    let app: String
-    let bundleID: String
-    let relaunched: () -> Void
+// Banner for the top of a pane while a change still needs a further action.
+struct PendingNotice: View {
+    let message: String
+    var button: String?
+    var action: () -> Void = {}
 
     var body: some View {
         HStack {
-            Label("Changes take effect when \(app) relaunches.", systemImage: "exclamationmark.triangle.fill")
+            Label(message, systemImage: "exclamationmark.triangle.fill")
                 .symbolRenderingMode(.multicolor)
             Spacer()
-            Button("Relaunch \(app)") {
-                Relaunch.relaunch(bundleID, process: app)
-                relaunched()
-            }
+            if let button { Button(button, action: action) }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
