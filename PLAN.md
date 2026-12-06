@@ -16,6 +16,7 @@
 - `Registry.swift`: the one list of panes shown in the grid
 - `Helpers/Defaults.swift`: read/write another preferences domain
 - `Helpers/InputSettings.swift`: applies pointer and scrolling changes without logging out
+- `Helpers/RelaunchNotice.swift`: banner at the top of a pane until its app relaunches
 - `Helpers/Shell.swift`: run `pmset`, `networksetup`, `scutil`, etc.
 - Privileged helper: add only when a pane needs root
 - Unbuilt panes show a "Not implemented yet" placeholder
