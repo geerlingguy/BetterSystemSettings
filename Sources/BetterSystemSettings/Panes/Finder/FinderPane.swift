@@ -78,7 +78,10 @@ struct FinderPane: View {
         // Finder only reads its settings at launch.
         .safeAreaInset(edge: .top, spacing: 0) {
             if Relaunch.isPending(finder) {
-                RelaunchNotice(app: "Finder", bundleID: finder) { refresh += 1 }
+                PendingNotice(message: "Changes take effect when Finder relaunches.", button: "Relaunch Finder") {
+                    Relaunch.relaunch(finder, process: "Finder")
+                    refresh += 1
+                }
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh += 1 }
