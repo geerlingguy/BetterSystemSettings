@@ -2,21 +2,29 @@
 
 <img src="images/icon.png" width="150" height="150" alt="Better System Settings icon">
 
-A System Preferences-style settings app for macOS 26+: a grid of top-level icons, search that highlights the matching icons, and the most useful settings inside each pane.
+A System Preferences-style settings app for macOS 26+.
+
+## Why
+
+Apple killed System Preferences during the iOS-ification era of macOS, starting with macOS 13 Ventura in 2022.
+
+System Settings replaced it with a tablet-style sidebar of settings options, ruining decades of user familiarity with distinct icons, simple categories, and easy searchability.
+
+System Settings is _still_ broken for desktop users—I feel lucky when I can actually find a setting I want. This project is an attempt to see what a modern macOS-style System Preferences could look like.
 
 ## Download
 
 [Download the latest release](https://github.com/geerlingguy/BetterSystemSettings/releases/latest), unzip it, and move the app to your Applications folder. It needs macOS 26 or later on Apple silicon.
 
-The first time you open it, macOS asks whether to open an app downloaded from the internet. Click **Open**.
+On first open, macOS will ask you whether you want to Open the app, since it was downloaded from the Internet. Click **Open**.
 
-Panes that aren't built yet show "Not implemented yet". See [PLAN.md](PLAN.md) for what's next.
+Some Preference panes aren't fully implemented. See [PLAN.md](PLAN.md) for what's next.
 
-Press ⌘F to jump to the search field: type to spotlight matching icons (brightest on the one Return opens), press Tab or the arrow keys to move between matches, then press Return to open the selected one. ⌘[ and ⌘] go back and forward through the panes you've visited, and ⌘L or Escape returns to the icon grid.
+## Usage
 
-## Why
+Press ⌘F to jump to the search field, and type to highlight matching icons. Press Tab or the arrow keys to move between matches, then press Return to open the selected pane.
 
-Apple killed System Preferences during the iOS-ification era of macOS, starting with macOS 13 Ventura in 2022. System Settings replaced it with a tablet-style sidebar of settings options, ruining decades of user familiarity with large icons, simple categories, and easy searchability. System Settings is still broken for desktop users—I feel lucky when I can actually find a setting I want. I usually end up searching Google to find where a setting exists now! So this project is an attempt to see what a modern macOS-style System Preferences could look like.
+⌘[ and ⌘] go back and forward through the panes you've visited, and ⌘L or Escape returns to the icon grid.
 
 ## Screenshots
 
@@ -28,7 +36,7 @@ Apple killed System Preferences during the iOS-ification era of macOS, starting 
 
 ## Build
 
-Requires macOS 26 and Xcode 26 (or its command line tools).
+Requires macOS 26 and Xcode 26 (or just the CLI tools) or later.
 
 ```sh
 ./scripts/build-app.sh
