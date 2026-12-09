@@ -32,7 +32,7 @@ Press ⌘F to jump to the search field, and type to highlight matching icons. Pr
 
 ![Searching for "scroll"](images/search.png)
 
-![Dock pane](images/dock.png)
+![Desktop & Screen Saver pane](images/desktop.png)
 
 ## Build
 
