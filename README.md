@@ -61,7 +61,7 @@ Signing needs these repository secrets:
 
 ## Translations
 
-The app follows the system language. English is built in; other languages live in `Support/Localization/<language>.lproj/Localizable.strings`, keyed by the English text. German is included so far.
+The app follows the system language. English is built in; other languages live in `Support/Localization/<language>.lproj/Localizable.strings`, keyed by the English text. German, Spanish, and French are included so far.
 
 - Strings passed straight to SwiftUI views (`Text("…")`, `Toggle("…", …)`) are translated automatically. Wrap any other user-facing string in `tr("…")`.
 - `python3 scripts/check-localization.py` lists strings a language is missing or no longer uses, and CI fails if there are any.
