@@ -22,16 +22,16 @@ struct MousePane: View {
         Form {
             Section {
                 StepSlider(
-                    title: "Tracking speed", value: pref("com.apple.mouse.scaling", 0.6875, hidKey: "HIDMouseAcceleration"),
-                    stops: InputSettings.trackingStops, low: "Slow", high: "Fast"
+                    title: tr("Tracking speed"), value: pref("com.apple.mouse.scaling", 0.6875, hidKey: "HIDMouseAcceleration"),
+                    stops: InputSettings.trackingStops, low: tr("Slow"), high: tr("Fast")
                 )
                 StepSlider(
-                    title: "Scrolling speed", value: pref("com.apple.scrollwheel.scaling", 0.3125, hidKey: "HIDScrollAcceleration"),
-                    stops: Self.scrollStops, low: "Slow", high: "Fast"
+                    title: tr("Scrolling speed"), value: pref("com.apple.scrollwheel.scaling", 0.3125, hidKey: "HIDScrollAcceleration"),
+                    stops: Self.scrollStops, low: tr("Slow"), high: tr("Fast")
                 )
                 StepSlider(
-                    title: "Double-click speed", value: pref("com.apple.mouse.doubleClickThreshold", 0.5),
-                    stops: Self.doubleClickStops, low: "Slow", high: "Fast"
+                    title: tr("Double-click speed"), value: pref("com.apple.mouse.doubleClickThreshold", 0.5),
+                    stops: Self.doubleClickStops, low: tr("Slow"), high: tr("Fast")
                 )
             }
             Section {

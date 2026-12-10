@@ -25,15 +25,15 @@ struct GeneralPane: View {
     }
 
     private static let accents = [
-        Accent(name: "Multicolor", value: nil, color: .clear, highlight: nil),
-        Accent(name: "Blue", value: 4, color: .blue, highlight: "0.698039 0.843137 1.000000 Blue"),
-        Accent(name: "Purple", value: 5, color: .purple, highlight: "0.968627 0.831373 1.000000 Purple"),
-        Accent(name: "Pink", value: 6, color: .pink, highlight: "1.000000 0.749020 0.823529 Pink"),
-        Accent(name: "Red", value: 0, color: .red, highlight: "1.000000 0.733333 0.721569 Red"),
-        Accent(name: "Orange", value: 1, color: .orange, highlight: "1.000000 0.874510 0.701961 Orange"),
-        Accent(name: "Yellow", value: 2, color: .yellow, highlight: "1.000000 0.937255 0.690196 Yellow"),
-        Accent(name: "Green", value: 3, color: .green, highlight: "0.752941 0.964706 0.678431 Green"),
-        Accent(name: "Graphite", value: -1, color: .gray, highlight: "0.847059 0.847059 0.862745 Graphite"),
+        Accent(name: tr("Multicolor"), value: nil, color: .clear, highlight: nil),
+        Accent(name: tr("Blue"), value: 4, color: .blue, highlight: "0.698039 0.843137 1.000000 Blue"),
+        Accent(name: tr("Purple"), value: 5, color: .purple, highlight: "0.968627 0.831373 1.000000 Purple"),
+        Accent(name: tr("Pink"), value: 6, color: .pink, highlight: "1.000000 0.749020 0.823529 Pink"),
+        Accent(name: tr("Red"), value: 0, color: .red, highlight: "1.000000 0.733333 0.721569 Red"),
+        Accent(name: tr("Orange"), value: 1, color: .orange, highlight: "1.000000 0.874510 0.701961 Orange"),
+        Accent(name: tr("Yellow"), value: 2, color: .yellow, highlight: "1.000000 0.937255 0.690196 Yellow"),
+        Accent(name: tr("Green"), value: 3, color: .green, highlight: "0.752941 0.964706 0.678431 Green"),
+        Accent(name: tr("Graphite"), value: -1, color: .gray, highlight: "0.847059 0.847059 0.862745 Graphite"),
     ]
 
     var body: some View {

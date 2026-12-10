@@ -20,7 +20,7 @@ struct SearchField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSSearchField {
         let field = NSSearchField()
-        field.placeholderString = "Search"
+        field.placeholderString = tr("Search")
         field.delegate = context.coordinator
         Self.current = field
         return field

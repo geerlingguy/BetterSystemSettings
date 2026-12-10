@@ -63,7 +63,7 @@ enum Audio {
 
     private static func name(_ device: AudioDeviceID) -> String {
         let name = get(device, kAudioObjectPropertyName, default: nil as Unmanaged<CFString>?)
-        return name.map { $0.takeRetainedValue() as String } ?? "Unknown"
+        return name.map { $0.takeRetainedValue() as String } ?? tr("Unknown")
     }
 
     private static func defaultSelector(input: Bool) -> AudioObjectPropertySelector {

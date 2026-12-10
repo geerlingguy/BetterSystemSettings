@@ -62,7 +62,7 @@ struct DateTimePane: View {
             }
             Section("Clock Check") {
                 if !checks.isEmpty { ClockCheckChart(checks: checks) }
-                Button(checking ? "Checking…" : "Check Clock", action: check)
+                Button(checking ? tr("Checking…") : tr("Check Clock"), action: check)
                     .disabled(checking || settings.hosts == nil)
             }
         }
@@ -81,7 +81,7 @@ struct DateTimePane: View {
 
     private func apply() {
         guard let hosts = settings.hosts else {
-            message = "Server names can only contain letters, numbers, dots, colons, and hyphens."
+            message = tr("Server names can only contain letters, numbers, dots, colons, and hyphens.")
             return
         }
         message = ""
@@ -257,7 +257,7 @@ struct ClockCheckChart: View {
     private static func label(_ result: ClockCheck.Result) -> String {
         switch result {
         case .pending: return "…"
-        case .noResponse: return "No response"
+        case .noResponse: return tr("No response")
         case .offset(let milliseconds, let error): return String(format: "%+.1f ms ± %.1f ms", milliseconds, error)
         }
     }

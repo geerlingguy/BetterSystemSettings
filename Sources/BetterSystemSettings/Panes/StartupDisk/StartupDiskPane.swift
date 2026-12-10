@@ -18,9 +18,9 @@ struct StartupDiskPane: View {
         Form {
             SystemSettingsNotice(paneID: "com.apple.Startup-Disk-Settings.extension")
             Section {
-                LabeledContent("Startup disk", value: volume?.volumeName ?? "Unknown")
+                LabeledContent("Startup disk", value: volume?.volumeName ?? tr("Unknown"))
                 LabeledContent("System", value: "macOS " + ProcessInfo.processInfo.operatingSystemVersionString)
-                LabeledContent("Format", value: volume?.volumeLocalizedFormatDescription ?? "Unknown")
+                LabeledContent("Format", value: volume?.volumeLocalizedFormatDescription ?? tr("Unknown"))
                 LabeledContent("Capacity", value: size(volume?.volumeTotalCapacity.map(Int64.init)))
                 LabeledContent("Available", value: size(volume?.volumeAvailableCapacityForImportantUsage))
             }
@@ -29,6 +29,6 @@ struct StartupDiskPane: View {
     }
 
     private func size(_ bytes: Int64?) -> String {
-        bytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "Unknown"
+        bytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? tr("Unknown")
     }
 }

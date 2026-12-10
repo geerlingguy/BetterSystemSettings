@@ -117,7 +117,7 @@ struct PaneGrid: View {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(Pane.Category.allCases, id: \.self) { category in
                     if category != Pane.Category.allCases.first { Divider() }
-                    Text(category.rawValue)
+                    Text(tr(category.rawValue))
                         .font(.headline)
                         .foregroundStyle(.secondary)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96))], spacing: 8) {
@@ -157,10 +157,12 @@ struct PaneIcon: View {
                                 .opacity(selected ? 1 : 0.45)
                         }
                     }
-                Text(pane.title)
+                Text(pane.localizedTitle)
                     .font(.caption)
                     .multilineTextAlignment(.center)
                     .lineLimit(2, reservesSpace: true)
+                    // Long translated titles shrink slightly instead of truncating.
+                    .minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity)
             .padding(8)
@@ -208,7 +210,7 @@ struct PaneDetail: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .navigationTitle(pane.title)
+        .navigationTitle(pane.localizedTitle)
         // The toolbar's own Back and Forward buttons replace this one.
         .navigationBarBackButtonHidden(true)
     }

@@ -30,9 +30,9 @@ struct DockPane: View {
     var body: some View {
         Form {
             Section {
-                slider("Size", $size, "tilesize")
+                slider(tr("Size"), $size, "tilesize")
                 Toggle("Magnification", isOn: setting($magnify, "magnification"))
-                slider("Magnified size", $magnifiedSize, "largesize")
+                slider(tr("Magnified size"), $magnifiedSize, "largesize")
                     .disabled(!magnify)
             }
             Section {

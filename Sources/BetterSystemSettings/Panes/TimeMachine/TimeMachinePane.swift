@@ -24,8 +24,8 @@ struct TimeMachinePane: View {
                         load()
                     }
                 ))
-                LabeledContent("Status", value: running ? "Backing up…" : "Idle")
-                Button(running ? "Stop Backup" : "Back Up Now") {
+                LabeledContent("Status", value: running ? tr("Backing up…") : tr("Idle"))
+                Button(running ? tr("Stop Backup") : tr("Back Up Now")) {
                     Shell.run("/usr/bin/tmutil", running ? "stopbackup" : "startbackup")
                     load()
                 }

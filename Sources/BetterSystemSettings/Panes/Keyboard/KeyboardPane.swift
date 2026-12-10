@@ -24,8 +24,8 @@ struct KeyboardPane: View {
         let _ = refresh
         Form {
             Section {
-                stepSlider("Key repeat rate", "KeyRepeat", "HIDKeyRepeat", Self.repeatRates, fallback: 6, low: "Slow", high: "Fast")
-                stepSlider("Delay until repeat", "InitialKeyRepeat", "HIDInitialKeyRepeat", Self.repeatDelays, fallback: 25, low: "Long", high: "Short")
+                stepSlider(tr("Key repeat rate"), "KeyRepeat", "HIDKeyRepeat", Self.repeatRates, fallback: 6, low: tr("Slow"), high: tr("Fast"))
+                stepSlider(tr("Delay until repeat"), "InitialKeyRepeat", "HIDInitialKeyRepeat", Self.repeatDelays, fallback: 25, low: tr("Long"), high: tr("Short"))
                 Toggle("Hold a key to repeat it instead of showing accents", isOn: pref("ApplePressAndHoldEnabled", true).inverted)
             }
             Section {

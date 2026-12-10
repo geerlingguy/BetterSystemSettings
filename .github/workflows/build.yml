@@ -34,6 +34,9 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
           security list-keychains -d user -s "$KEYCHAIN"
 
+      - name: Check translations
+        run: python3 scripts/check-localization.py
+
       - name: Build
         run: ./scripts/build-app.sh
         env:

@@ -24,7 +24,7 @@ struct PrintScanPane: View {
                         Menu("Options") {
                             Button("Make Default") { run("/usr/sbin/lpadmin", "-d", printer.name) }
                                 .disabled(printer.name == defaultPrinter)
-                            Button(printer.paused ? "Resume Printing" : "Pause Printing") {
+                            Button(printer.paused ? tr("Resume Printing") : tr("Pause Printing")) {
                                 run(printer.paused ? "/usr/sbin/cupsenable" : "/usr/sbin/cupsdisable", printer.name)
                             }
                             Button("Cancel All Jobs") { run("/usr/bin/cancel", "-a", printer.name) }
@@ -34,7 +34,7 @@ struct PrintScanPane: View {
                         .fixedSize()
                     } label: {
                         Text(printer.name.replacingOccurrences(of: "_", with: " "))
-                        Text([printer.name == defaultPrinter ? "Default" : nil, printer.status, printer.address]
+                        Text([printer.name == defaultPrinter ? tr("Default") : nil, printer.status, printer.address]
                             .compactMap { $0 }.joined(separator: " · "))
                     }
                 }
@@ -81,7 +81,7 @@ struct Printer: Identifiable {
             let words = line.split(separator: " ")
             guard words.count >= 3, words[0] == "printer" else { return nil }
             let paused = words[2] == "disabled"
-            let status = paused ? "Paused" : line.contains("now printing") ? "Printing" : "Idle"
+            let status = paused ? tr("Paused") : line.contains("now printing") ? tr("Printing") : tr("Idle")
             return Printer(name: String(words[1]), status: status, paused: paused)
         }
         // Lines look like "device for NAME: URI".

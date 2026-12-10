@@ -34,7 +34,7 @@ struct SharingPane: View {
                         get: { settings.enabled[service.label] ?? false },
                         set: { settings.enabled[service.label] = $0 }
                     )) {
-                        Text(service.title)
+                        Text(tr(service.title))
                         if saved.enabled[service.label] == true {
                             Text(service.address(saved.localHostName)).textSelection(.enabled)
                         }
@@ -70,7 +70,7 @@ struct SharingPane: View {
     private func apply() {
         let hostName = settings.localHostName
         guard !hostName.isEmpty, hostName.isHostLike, !hostName.contains("."), !hostName.contains(":") else {
-            message = "The local hostname can only contain letters, numbers, and hyphens."
+            message = tr("The local hostname can only contain letters, numbers, and hyphens.")
             return
         }
         message = ""
