@@ -18,9 +18,9 @@ struct UsersPane: View {
             Section("Users") {
                 ForEach(users) { user in
                     LabeledContent {
-                        Text(user.admin ? "Admin" : "Standard")
+                        Text(user.admin ? tr("Admin") : tr("Standard"))
                     } label: {
-                        Text(user.fullName + (user.name == NSUserName() ? " (you)" : ""))
+                        Text(user.fullName + (user.name == NSUserName() ? " " + tr("(you)") : ""))
                         Text(user.name)
                     }
                 }
@@ -31,7 +31,7 @@ struct UsersPane: View {
                     Text("List of users").tag(false)
                     Text("Name and password").tag(true)
                 }
-                LabeledContent("Automatic login", value: saved.automaticLogin ?? "Off")
+                LabeledContent("Automatic login", value: saved.automaticLogin ?? tr("Off"))
             } header: {
                 Text("Login Options")
             } footer: {

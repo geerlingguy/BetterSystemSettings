@@ -38,7 +38,7 @@ struct NetworkPane: View {
                 HStack {
                     Menu {
                         if let service {
-                            Button(service.enabled ? "Make “\(service.name)” Inactive" : "Make “\(service.name)” Active") {
+                            Button(String(format: service.enabled ? tr("Make “%@” Inactive") : tr("Make “%@” Active"), service.name)) {
                                 Network.set("-setnetworkserviceenabled", service.name, [service.enabled ? "off" : "on"])
                                 reload()
                             }
@@ -183,7 +183,7 @@ struct NetworkPane: View {
         let dns = settings.dns.commaSeparated
         let search = settings.search.commaSeparated
         guard (dns + search).allSatisfy(\.isHostLike), !settings.manual || ipv4.allSatisfy(\.isHostLike) else {
-            message = "Addresses can only contain letters, numbers, dots, colons, and hyphens."
+            message = tr("Addresses can only contain letters, numbers, dots, colons, and hyphens.")
             return
         }
         if settings.manual, settings.manual != saved.manual || ipv4 != [saved.address, saved.mask, saved.router] {
@@ -254,15 +254,15 @@ struct NetworkService: Identifiable, Equatable {
     let connected: Bool
     var id: String { name }
 
-    var status: String { !enabled ? "Inactive" : connected ? "Connected" : "Not connected" }
+    var status: String { !enabled ? tr("Inactive") : connected ? tr("Connected") : tr("Not connected") }
     var statusColor: Color { !enabled ? .gray : connected ? .green : .red }
 }
 
 struct NetworkSettings: Equatable {
     var macAddress = ""
-    var speed = "Unknown"
-    var duplex = "Unknown"
-    var mtu = "Unknown"
+    var speed = tr("Unknown")
+    var duplex = tr("Unknown")
+    var mtu = tr("Unknown")
     var manual = false
     var address = ""
     var mask = ""
@@ -291,8 +291,8 @@ struct NetworkSettings: Equatable {
         if let media = Network.run("-getMedia", service.device).split(separator: "\n").first(where: { $0.hasPrefix("Active:") }) {
             let words = media.dropFirst(7).split(separator: " ")
             if let type = words.first, type != "none" { settings.speed = Network.speed(String(type)) }
-            if media.contains("full-duplex") { settings.duplex = "Full" }
-            if media.contains("half-duplex") { settings.duplex = "Half" }
+            if media.contains("full-duplex") { settings.duplex = tr("Full") }
+            if media.contains("half-duplex") { settings.duplex = tr("Half") }
         }
         // Prints "Active MTU: 1500 (Current Setting: 1500)".
         let mtu = Network.run("-getMTU", service.device).split(separator: " ")
@@ -303,7 +303,7 @@ struct NetworkSettings: Equatable {
             settings.wifiOn = Network.run("-getairportpower", service.device).contains(": On")
             // Wi-Fi has no fixed media type, so its speed is the current transmit rate.
             let rate = CWWiFiClient.shared().interface(withName: service.device)?.transmitRate() ?? 0
-            settings.speed = rate > 0 ? "\(Int(rate)) Mbit/s" : "Unknown"
+            settings.speed = rate > 0 ? "\(Int(rate)) Mbit/s" : tr("Unknown")
         }
         return settings
     }
@@ -343,7 +343,7 @@ enum Network {
     // Turns a media type like "1000baseT" or "10Gbase-T" into a speed, keeping the type alongside.
     static func speed(_ media: String) -> String {
         let digits = media.prefix { $0.isNumber }
-        guard var megabits = Double(digits) else { return media == "autoselect" ? "Automatic" : media }
+        guard var megabits = Double(digits) else { return media == "autoselect" ? tr("Automatic") : media }
         if media.dropFirst(digits.count).hasPrefix("G") { megabits *= 1000 }
         let speed = megabits >= 1000 ? "\(megabits / 1000) Gbit/s" : "\(Int(megabits)) Mbit/s"
         return "\(speed.replacingOccurrences(of: ".0 ", with: " ")) (\(media))"

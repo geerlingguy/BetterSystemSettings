@@ -17,7 +17,7 @@ struct AppleAccountPane: View {
             Section {
                 if let account {
                     LabeledContent("Name", value: NSFullUserName())
-                    LabeledContent("Apple Account", value: account.email ?? "Signed in")
+                    LabeledContent("Apple Account", value: account.email ?? tr("Signed in"))
                 } else {
                     // No link on record doesn't prove the Mac is signed out.
                     Text("Account details aren't available to this app.").foregroundStyle(.secondary)

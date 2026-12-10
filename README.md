@@ -59,11 +59,21 @@ Signing needs these repository secrets:
 - `DEVELOPER_ID_P12_PASSWORD`: the `.p12` export password
 - `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`, `NOTARY_KEY_P8`: an App Store Connect API key for notarization
 
+## Translations
+
+The app follows the system language. English is built in; other languages live in `Support/Localization/<language>.lproj/Localizable.strings`, keyed by the English text. German is included so far.
+
+- Strings passed straight to SwiftUI views (`Text("…")`, `Toggle("…", …)`) are translated automatically. Wrap any other user-facing string in `tr("…")`.
+- `python3 scripts/check-localization.py` lists strings a language is missing or no longer uses, and CI fails if there are any.
+- To add a language, copy `de.lproj`, rename it (for example `fr.lproj`), and translate the values. Match the names macOS itself uses for settings.
+- To see the app in another language: `open build/BetterSystemSettings.app --args -AppleLanguages "(de)"`.
+
 ## Add a pane
 
 1. Create `Sources/BetterSystemSettings/Panes/<Name>/<Name>Pane.swift` (copy `Panes/Dock/DockPane.swift`).
 2. Define `static let <name>` in an `extension Pane`, with its symbol, color, search terms, and view (set `appIcon` to use an app's icon instead of a tile).
 3. Swap its placeholder entry in `Registry.swift` for `.<name>`.
+4. Add the pane's strings and search terms to each translation file (see Translations).
 
 Panes read live system state every time they appear and never cache it.
 

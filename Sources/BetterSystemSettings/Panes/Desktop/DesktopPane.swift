@@ -24,9 +24,9 @@ struct DesktopPane: View {
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
     private static let colors: [(name: String, color: NSColor)] = [
-        ("Black", .black), ("Dark Gray", .darkGray), ("Gray", .gray), ("Silver", .lightGray),
-        ("Blue", .systemBlue), ("Teal", .systemTeal), ("Green", .systemGreen), ("Yellow", .systemYellow),
-        ("Orange", .systemOrange), ("Red", .systemRed), ("Pink", .systemPink), ("Purple", .systemPurple),
+        (tr("Black"), .black), (tr("Dark Gray"), .darkGray), (tr("Gray"), .gray), (tr("Silver"), .lightGray),
+        (tr("Blue"), .systemBlue), (tr("Teal"), .systemTeal), (tr("Green"), .systemGreen), (tr("Yellow"), .systemYellow),
+        (tr("Orange"), .systemOrange), (tr("Red"), .systemRed), (tr("Pink"), .systemPink), (tr("Purple"), .systemPurple),
     ]
 
     private enum Fit: String, CaseIterable {
@@ -43,12 +43,12 @@ struct DesktopPane: View {
                 HStack(spacing: 16) {
                     Thumbnail(url: Desktop.current, width: 160)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(Desktop.current?.deletingPathExtension().lastPathComponent ?? "None")
+                        Text(Desktop.current?.deletingPathExtension().lastPathComponent ?? tr("None"))
                         Button("Choose Picture…", action: choosePicture)
                     }
                 }
                 Picker("Picture placement", selection: fit) {
-                    ForEach(Fit.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(Fit.allCases, id: \.self) { Text(tr($0.rawValue)).tag($0) }
                 }
             }
             Section("Solid Colors") {

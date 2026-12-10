@@ -17,7 +17,7 @@ struct SpotlightPane: View {
         Form {
             Section {
                 ForEach(saved.keys.sorted(), id: \.self) { volume in
-                    Toggle(volume == "/" ? "Startup disk" : volume, isOn: Binding(
+                    Toggle(volume == "/" ? tr("Startup disk") : volume, isOn: Binding(
                         get: { edits[volume] ?? saved[volume] ?? false },
                         set: { edits[volume] = $0 == saved[volume] ? nil : $0 }
                     ))

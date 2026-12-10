@@ -19,7 +19,7 @@ struct EnergySaverPane: View {
     @State private var edits: [String: [String: Int]] = [:]
 
     private static let flags = ["AC Power": "-c", "Battery Power": "-b", "UPS Power": "-u"]
-    private static let titles = ["AC Power": "Power Adapter", "Battery Power": "Battery", "UPS Power": "UPS"]
+    private static let titles = ["AC Power": tr("Power Adapter"), "Battery Power": tr("Battery"), "UPS Power": tr("UPS")]
     // Minutes; 0 means never.
     private static let minuteStops: [Double] = [1, 2, 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 0]
 
@@ -32,13 +32,13 @@ struct EnergySaverPane: View {
                 .pickerStyle(.segmented)
             }
             Section {
-                minutes("Turn display off after", "displaysleep")
-                minutes("Put computer to sleep after", "sleep")
-                toggle("Put hard disks to sleep when possible", "disksleep", on: 10)
-                toggle("Wake for network access", "womp")
-                toggle("Start up automatically after a power failure", "autorestart")
-                toggle("Enable Power Nap", "powernap")
-                toggle("Low Power Mode", "lowpowermode")
+                minutes(tr("Turn display off after"), "displaysleep")
+                minutes(tr("Put computer to sleep after"), "sleep")
+                toggle(tr("Put hard disks to sleep when possible"), "disksleep", on: 10)
+                toggle(tr("Wake for network access"), "womp")
+                toggle(tr("Start up automatically after a power failure"), "autorestart")
+                toggle(tr("Enable Power Nap"), "powernap")
+                toggle(tr("Low Power Mode"), "lowpowermode")
             }
             Section {
                 HStack {
@@ -66,9 +66,9 @@ struct EnergySaverPane: View {
     private func minutes(_ title: String, _ key: String) -> some View {
         if let value = value(key) {
             StepSlider(
-                title: "\(title): \(value == 0 ? "Never" : "\(value) min")",
+                title: "\(title): \(value == 0 ? tr("Never") : String(format: tr("%lld min"), value))",
                 value: Binding(get: { Double(value) }, set: { set(key, Int($0)) }),
-                stops: Self.minuteStops, low: "1 min", high: "Never"
+                stops: Self.minuteStops, low: String(format: tr("%lld min"), 1), high: tr("Never")
             )
         }
     }

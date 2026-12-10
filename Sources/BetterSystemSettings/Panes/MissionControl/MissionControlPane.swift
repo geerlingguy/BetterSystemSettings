@@ -18,12 +18,12 @@ struct MissionControlPane: View {
     // The value when this pane first opened; a different one is waiting on a logout.
     private static let spansAtOpen = Defaults.value("spans-displays", "com.apple.spaces", default: false)
 
-    private static let corners = [("Top left", "tl"), ("Top right", "tr"), ("Bottom left", "bl"), ("Bottom right", "br")]
+    private static let corners = [(tr("Top left"), "tl"), (tr("Top right"), "tr"), (tr("Bottom left"), "bl"), (tr("Bottom right"), "br")]
     // Values the Dock stores for each hot corner action.
     private static let actions = [
-        ("–", 1), ("Mission Control", 2), ("Application Windows", 3), ("Desktop", 4), ("Notification Center", 12),
-        ("Start Screen Saver", 5), ("Disable Screen Saver", 6), ("Put Display to Sleep", 10), ("Lock Screen", 13),
-        ("Quick Note", 14),
+        ("–", 1), (tr("Mission Control"), 2), (tr("Application Windows"), 3), (tr("Desktop"), 4), (tr("Notification Center"), 12),
+        (tr("Start Screen Saver"), 5), (tr("Disable Screen Saver"), 6), (tr("Put Display to Sleep"), 10), (tr("Lock Screen"), 13),
+        (tr("Quick Note"), 14),
     ]
 
     var body: some View {
@@ -57,7 +57,7 @@ struct MissionControlPane: View {
         .formStyle(.grouped)
         .safeAreaInset(edge: .top, spacing: 0) {
             if Defaults.value("spans-displays", spaces, default: false) != Self.spansAtOpen {
-                PendingNotice(message: "Separate Spaces for displays takes effect after you log out.")
+                PendingNotice(message: tr("Separate Spaces for displays takes effect after you log out."))
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh += 1 }

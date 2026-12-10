@@ -28,8 +28,8 @@ struct SoundPane: View {
         let output = Audio.defaultDevice(input: false)
         Form {
             Section("Output") {
-                devicePicker("Output device", input: false)
-                level("Output volume", Audio.volume, input: false, onRelease: Self.playVolumeFeedback)
+                devicePicker(tr("Output device"), input: false)
+                level(tr("Output volume"), Audio.volume, input: false, onRelease: Self.playVolumeFeedback)
                 Toggle("Mute", isOn: Binding(
                     get: { Audio.get(output, kAudioDevicePropertyMute, kAudioObjectPropertyScopeOutput, default: UInt32(0)) != 0 },
                     set: {
@@ -40,8 +40,8 @@ struct SoundPane: View {
                 balance
             }
             Section("Input") {
-                devicePicker("Input device", input: true)
-                level("Input volume", Audio.volume, input: true)
+                devicePicker(tr("Input device"), input: true)
+                level(tr("Input volume"), Audio.volume, input: true)
             }
             Section("Sound Effects") {
                 Picker("Alert sound", selection: alertSound) {
@@ -64,7 +64,7 @@ struct SoundPane: View {
     private func devicePicker(_ title: String, input: Bool) -> some View {
         let devices = Audio.devices(input: input)
         if devices.isEmpty {
-            LabeledContent(title, value: "None")
+            LabeledContent(title, value: tr("None"))
         } else {
             devicePicker(title, devices, input: input)
         }

@@ -20,7 +20,7 @@ struct FinderPane: View {
     private let finder = "com.apple.finder"
     private let services = "com.apple.desktopservices"
     private static let library = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library")
-    private static let targets = [("Computer", "PfCm"), ("Home", "PfHm"), ("Desktop", "PfDe"), ("Documents", "PfDo")]
+    private static let targets = [(tr("Computer"), "PfCm"), (tr("Home"), "PfHm"), (tr("Desktop"), "PfDe"), (tr("Documents"), "PfDo")]
 
     var body: some View {
         let _ = refresh
@@ -78,7 +78,7 @@ struct FinderPane: View {
         // Finder only reads its settings at launch.
         .safeAreaInset(edge: .top, spacing: 0) {
             if Relaunch.isPending(finder) {
-                PendingNotice(message: "Changes take effect when Finder relaunches.", button: "Relaunch Finder") {
+                PendingNotice(message: tr("Changes take effect when Finder relaunches."), button: tr("Relaunch Finder")) {
                     Relaunch.relaunch(finder, process: "Finder")
                     refresh += 1
                 }

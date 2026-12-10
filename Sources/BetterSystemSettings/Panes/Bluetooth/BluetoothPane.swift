@@ -15,7 +15,7 @@ struct BluetoothPane: View {
         Form {
             SystemSettingsNotice(paneID: "com.apple.BluetoothSettings")
             Section {
-                LabeledContent("Bluetooth", value: report.map { $0.isOn ? "On" : "Off" } ?? "…")
+                LabeledContent("Bluetooth", value: report.map { $0.isOn ? tr("On") : tr("Off") } ?? "…")
             }
             Section {
                 if report?.devices.isEmpty == true {
@@ -23,7 +23,7 @@ struct BluetoothPane: View {
                 }
                 ForEach(report?.devices ?? []) { device in
                     LabeledContent {
-                        Text(device.connected ? "Connected" : "Not connected")
+                        Text(device.connected ? tr("Connected") : tr("Not connected"))
                     } label: {
                         Text(device.name)
                         Text(device.detail)
@@ -65,7 +65,7 @@ enum Bluetooth {
             for entry in section[key] as? [[String: Any]] ?? [] {
                 for (name, value) in entry {
                     let info = value as? [String: Any] ?? [:]
-                    let detail = [info["device_minorType"], info["device_batteryLevelMain"].map { "Battery \($0)" }]
+                    let detail = [info["device_minorType"], info["device_batteryLevelMain"].map { "\(tr("Battery")) \($0)" }]
                         .compactMap { $0 as? String }.joined(separator: " · ")
                     devices.append(Device(name: name, detail: detail, connected: connected))
                 }

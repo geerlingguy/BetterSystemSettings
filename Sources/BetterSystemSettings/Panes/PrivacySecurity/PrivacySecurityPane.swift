@@ -13,10 +13,10 @@ struct PrivacySecurityPane: View {
 
     // Each tool's output contains one of these words when the feature is on.
     private static let checks: [(name: String, path: String, arguments: [String], on: String)] = [
-        ("FileVault", "/usr/bin/fdesetup", ["status"], "is On"),
-        ("Firewall", "/usr/libexec/ApplicationFirewall/socketfilterfw", ["--getglobalstate"], "enabled"),
-        ("Gatekeeper", "/usr/sbin/spctl", ["--status"], "enabled"),
-        ("System Integrity Protection", "/usr/bin/csrutil", ["status"], "enabled"),
+        (tr("FileVault"), "/usr/bin/fdesetup", ["status"], "is On"),
+        (tr("Firewall"), "/usr/libexec/ApplicationFirewall/socketfilterfw", ["--getglobalstate"], "enabled"),
+        (tr("Gatekeeper"), "/usr/sbin/spctl", ["--status"], "enabled"),
+        (tr("System Integrity Protection"), "/usr/bin/csrutil", ["status"], "enabled"),
     ]
 
     var body: some View {
@@ -31,7 +31,7 @@ struct PrivacySecurityPane: View {
             statuses = await Task.detached {
                 Self.checks.map { check in
                     let result = Shell.execute(check.path, check.arguments)
-                    return (check.name, result.status != 0 ? "Unknown" : result.output.contains(check.on) ? "On" : "Off")
+                    return (check.name, result.status != 0 ? tr("Unknown") : result.output.contains(check.on) ? tr("On") : tr("Off"))
                 }
             }.value
         }

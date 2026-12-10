@@ -23,7 +23,7 @@ struct TrackpadPane: View {
         let _ = refresh
         Form {
             Section("Point & Click") {
-                StepSlider(title: "Tracking speed", value: trackingSpeed, stops: InputSettings.trackingStops, low: "Slow", high: "Fast")
+                StepSlider(title: tr("Tracking speed"), value: trackingSpeed, stops: InputSettings.trackingStops, low: tr("Slow"), high: tr("Fast"))
                 Toggle("Tap to click", isOn: flag("Clicking", false) {
                     Defaults.set($0 ? 1 : 0, "com.apple.mouse.tapBehavior", Defaults.global)
                 })
@@ -34,7 +34,7 @@ struct TrackpadPane: View {
                     Text("Click in bottom left corner").tag(3)
                 }
                 Picker("Click pressure", selection: clickPressure) {
-                    Text("Light").tag(0)
+                    Text("Light click").tag(0)
                     Text("Medium").tag(1)
                     Text("Firm").tag(2)
                 }

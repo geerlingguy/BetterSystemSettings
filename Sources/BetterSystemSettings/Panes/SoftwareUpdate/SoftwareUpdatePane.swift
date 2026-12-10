@@ -18,11 +18,11 @@ struct SoftwareUpdatePane: View {
             Section {
                 LabeledContent("This Mac", value: "macOS " + ProcessInfo.processInfo.operatingSystemVersionString)
                 if saved.available.isEmpty {
-                    LabeledContent("Updates", value: "Your Mac is up to date")
+                    LabeledContent("Updates", value: tr("Your Mac is up to date"))
                 }
                 ForEach(saved.available, id: \.self) { LabeledContent("Available", value: $0) }
-                LabeledContent("Last checked", value: saved.lastChecked?.formatted(date: .abbreviated, time: .shortened) ?? "Never")
-                Button(checking ? "Checking…" : "Check Now", action: check).disabled(checking)
+                LabeledContent("Last checked", value: saved.lastChecked?.formatted(date: .abbreviated, time: .shortened) ?? tr("Never"))
+                Button(checking ? tr("Checking…") : tr("Check Now"), action: check).disabled(checking)
             } footer: {
                 Text("Installing updates isn't implemented yet.")
             }
