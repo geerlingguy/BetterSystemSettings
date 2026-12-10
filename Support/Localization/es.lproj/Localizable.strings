@@ -27,6 +27,7 @@
 "Analog" = "Analógico";
 "Animate opening applications" = "Animar la apertura de apps";
 "Animation speed" = "Velocidad de la animación";
+"App Exposé" = "App Exposé";
 "App Store updates" = "Actualizaciones del App Store";
 "Appearance" = "Aspecto";
 "Apple Account" = "Cuenta de Apple";
@@ -85,6 +86,7 @@
 "Choose Picture…" = "Seleccionar imagen…";
 "Choose…" = "Seleccionar…";
 "Choosing a backup disk and browsing backups aren't implemented yet." = "Elegir un disco de copia de seguridad y explorar las copias aún no están implementados.";
+"Click" = "Clic";
 "Click in bottom left corner" = "Hacer clic en la esquina inferior izquierda";
 "Click in bottom right corner" = "Hacer clic en la esquina inferior derecha";
 "Click in the scroll bar to" = "Al hacer clic en la barra de desplazamiento";
@@ -101,6 +103,7 @@
 "Configure IPv4" = "Configurar IPv4";
 "Connected" = "Conectado";
 "Connected servers" = "Servidores conectados";
+"Content tracks finger movement" = "El contenido sigue el movimiento de los dedos";
 "Correct spelling automatically" = "Corregir la ortografía automáticamente";
 "Create .DS_Store files on network volumes" = "Crear archivos .DS_Store en volúmenes de red";
 "Create .DS_Store files on USB volumes" = "Crear archivos .DS_Store en volúmenes USB";
@@ -143,9 +146,9 @@
 "Dock size" = "Tamaño del Dock";
 "Documents" = "Documentos";
 "Double-click speed" = "Velocidad del doble clic";
+"Double-tap with two fingers" = "Tocar dos veces con dos dedos";
 "Download new updates when available" = "Descargar las actualizaciones nuevas cuando estén disponibles";
 "Drag a display to move it. Drag the menu bar to another display to make that the main display." = "Arrastra una pantalla para moverla. Arrastra la barra de menús a otra pantalla para convertirla en la principal.";
-"Dragging" = "Arrastre";
 "Duplex" = "Dúplex";
 "Enable Power Nap" = "Activar Power Nap";
 "Energy Saver" = "Economizador";
@@ -175,6 +178,7 @@
 "Floating thumbnail" = "Miniatura flotante";
 "Force Click" = "Clic fuerte";
 "Force Click and haptic feedback" = "Clic fuerte y respuesta háptica";
+"Force Click with One Finger" = "Clic fuerte con un dedo";
 "Format" = "Formato";
 "Forward" = "Adelante";
 "Full" = "Completo";
@@ -183,6 +187,7 @@
 "Gatekeeper" = "Gatekeeper";
 "General" = "General";
 "Genie effect" = "Efecto Aladino";
+"Gestures" = "Gestos";
 "Graphite" = "Grafito";
 "Gray" = "Gris";
 "Green" = "Verde";
@@ -246,6 +251,8 @@
 "Login Options" = "Opciones de inicio de sesión";
 "Login window" = "Ventana de inicio de sesión";
 "Long" = "Largo";
+"Look up" = "Consultar";
+"Look up & data detectors" = "Consulta y detectores de datos";
 "Low Power Mode" = "Modo de bajo consumo";
 "MAC address" = "Dirección MAC";
 "macOS uses the first connected service in this list. Drag to reorder, or select a service and use the arrows." = "macOS usa el primer servicio conectado de esta lista. Arrastra para reordenar, o selecciona un servicio y usa las flechas.";
@@ -269,9 +276,11 @@
 "Mirror displays" = "Duplicar pantallas";
 "Mission Control" = "Mission Control";
 "Monitor" = "Monitor";
+"More Gestures" = "Más gestos";
 "Mouse" = "Ratón";
 "Move Down" = "Bajar";
 "Move Up" = "Subir";
+"Move windows and select text with three fingers" = "Mover ventanas y seleccionar texto con tres dedos";
 "MTU" = "MTU";
 "Multicolor" = "Multicolor";
 "Mute" = "Silenciar";
@@ -311,6 +320,7 @@
 "Picture placement" = "Ajuste de la imagen";
 "Pictures" = "Imágenes";
 "Pinch to zoom" = "Pellizcar para hacer zoom";
+"Pinch with two fingers" = "Pellizcar con dos dedos";
 "Pink" = "Rosa";
 "Play feedback when volume is changed" = "Reproducir un sonido al cambiar el volumen";
 "Play user interface sound effects" = "Reproducir efectos de sonido de la interfaz de usuario";
@@ -324,6 +334,7 @@
 "Power failure" = "Corte de suministro";
 "Power Nap" = "Power Nap";
 "Power source" = "Fuente de alimentación";
+"Press firmly for Quick Look, Look Up, and variable-speed media controls." = "Pulsa con firmeza para Vista Rápida, Consultar y controles multimedia de velocidad variable.";
 "Print & Scan" = "Impresión y escaneado";
 "Print queue" = "Cola de impresión";
 "Printers" = "Impresoras";
@@ -334,6 +345,7 @@
 "Put Display to Sleep" = "Poner la pantalla en reposo";
 "Put hard disks to sleep when possible" = "Poner los discos duros en reposo cuando sea posible";
 "Quick Note" = "Nota rápida";
+"Quiet Click" = "Clic silencioso";
 "Quit printer app" = "Salir de la app de la impresora";
 "Quit the printer application when its jobs finish" = "Salir de la app de la impresora al terminar sus tareas";
 "Rebuild index" = "Reconstruir índice";
@@ -369,6 +381,7 @@
 "Scroll & Zoom" = "Desplazamiento y zoom";
 "Scroll bars" = "Barras de desplazamiento";
 "Scroll direction" = "Dirección de desplazamiento";
+"Scroll left or right with two fingers" = "Desplazarse a la izquierda o a la derecha con dos dedos";
 "Scrolling speed" = "Velocidad de desplazamiento";
 "Search" = "Buscar";
 "Search categories aren't implemented yet." = "Las categorías de búsqueda aún no están implementadas.";
@@ -386,6 +399,7 @@
 "Services" = "Servicios";
 "Set date and time automatically" = "Ajustar la fecha y la hora automáticamente";
 "Set Service Order…" = "Definir el orden de los servicios…";
+"Settings" = "Ajustes";
 "Shake mouse pointer to locate" = "Agitar el puntero del ratón para localizarlo";
 "Shared Folders" = "Carpetas compartidas";
 "Sharing" = "Compartir";
@@ -394,6 +408,7 @@
 "Show all filename extensions" = "Mostrar todas las extensiones de los nombres de archivo";
 "Show AM/PM" = "Mostrar a. m./p. m.";
 "Show date" = "Mostrar la fecha";
+"Show Desktop" = "Mostrar escritorio";
 "Show floating thumbnail" = "Mostrar miniatura flotante";
 "Show full path in window title" = "Mostrar la ruta completa en el título de la ventana";
 "Show hidden files" = "Mostrar los archivos ocultos";
@@ -409,7 +424,6 @@
 "Show warning before changing an extension" = "Mostrar un aviso antes de cambiar una extensión";
 "Sidebar icon size" = "Tamaño de los iconos de la barra lateral";
 "Signed in" = "Sesión iniciada";
-"Silent clicking" = "Clic silencioso";
 "Silver" = "Plata";
 "Size" = "Tamaño";
 "Sleep" = "Reposo";
@@ -418,7 +432,6 @@
 "Smart dashes" = "Guiones inteligentes";
 "Smart quotes" = "Comillas tipográficas";
 "Smart zoom" = "Zoom inteligente";
-"Smart zoom with a two-finger double-tap" = "Zoom inteligente con doble toque de dos dedos";
 "SMB" = "SMB";
 "Software Update" = "Actualización de software";
 "Solid color" = "Color sólido";
@@ -430,6 +443,7 @@
 "Spaces" = "Espacios";
 "Speakers" = "Altavoces";
 "Spotlight" = "Spotlight";
+"Spread with thumb and three fingers" = "Separar el pulgar y tres dedos";
 "Spring-loaded folders and windows" = "Carpetas y ventanas con apertura automática";
 "Spring-loading" = "Apertura automática";
 "SSH" = "SSH";
@@ -445,10 +459,18 @@
 "Stretch to Fill Screen" = "Expandir hasta rellenar la pantalla";
 "Style" = "Estilo";
 "Subnet mask" = "Máscara de subred";
+"Swipe between full-screen applications" = "Deslizar entre apps a pantalla completa";
+"Swipe between pages" = "Deslizar entre páginas";
+"Swipe down with three or four fingers" = "Deslizar hacia abajo con tres o cuatro dedos";
+"Swipe left from the right edge with two fingers" = "Deslizar a la izquierda desde el borde derecho con dos dedos";
+"Swipe left or right with three or four fingers" = "Deslizar a la izquierda o a la derecha con tres o cuatro dedos";
+"Swipe up with three or four fingers" = "Deslizar hacia arriba con tres o cuatro dedos";
 "System" = "Sistema";
 "System Integrity Protection" = "Protección de la integridad del sistema";
 "System time" = "Hora del sistema";
 "Tap to click" = "Tocar para hacer clic";
+"Tap with one finger" = "Tocar con un dedo";
+"Tap with Three Fingers" = "Tocar con tres dedos";
 "Teal" = "Verde azulado";
 "Text" = "Texto";
 "The display will go back to its previous settings in 15 seconds." = "La pantalla volverá a los ajustes anteriores en 15 segundos.";
@@ -495,4 +517,4 @@
 "Wireless" = "Inalámbrico";
 "Yellow" = "Amarillo";
 "Your Mac is up to date" = "Tu Mac está actualizado";
-"Zoom in or out with a pinch" = "Acercar o alejar pellizcando";
+"Zoom in or out" = "Acercar o alejar";

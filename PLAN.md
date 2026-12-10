@@ -31,7 +31,7 @@
    - [x] Mission Control (keyboard and mouse shortcuts not yet)
    - [x] Keyboard (modifier keys, shortcuts, and input sources not yet)
    - [x] Mouse
-   - [x] Trackpad (More Gestures not yet; untested on a real trackpad)
+   - [x] Trackpad (tabs, animated gesture preview, More Gestures; untested on a real trackpad)
    - [x] Desktop & Screen Saver (desktop picture and solid colors only; no screen saver yet)
    - [x] Finder (new windows, desktop icons, window bars, extensions, hidden files, search scope, spring-loading; changes need a Finder relaunch)
    - [x] Screenshots (location, format, file names, shadow, floating thumbnail)

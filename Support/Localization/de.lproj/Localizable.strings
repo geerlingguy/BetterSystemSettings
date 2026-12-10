@@ -27,6 +27,7 @@
 "Analog" = "Analog";
 "Animate opening applications" = "Öffnen von Apps animieren";
 "Animation speed" = "Animationsgeschwindigkeit";
+"App Exposé" = "App-Exposé";
 "App Store updates" = "App Store-Updates";
 "Appearance" = "Erscheinungsbild";
 "Apple Account" = "Apple Account";
@@ -85,6 +86,7 @@
 "Choose Picture…" = "Bild auswählen …";
 "Choose…" = "Auswählen …";
 "Choosing a backup disk and browsing backups aren't implemented yet." = "Das Auswählen eines Backup-Volumes und das Durchsuchen von Backups sind noch nicht umgesetzt.";
+"Click" = "Klick";
 "Click in bottom left corner" = "Links unten klicken";
 "Click in bottom right corner" = "Rechts unten klicken";
 "Click in the scroll bar to" = "Klicken in den Rollbalken bewirkt";
@@ -101,6 +103,7 @@
 "Configure IPv4" = "IPv4 konfigurieren";
 "Connected" = "Verbunden";
 "Connected servers" = "Verbundene Server";
+"Content tracks finger movement" = "Inhalt folgt der Fingerbewegung";
 "Correct spelling automatically" = "Rechtschreibung automatisch korrigieren";
 "Create .DS_Store files on network volumes" = ".DS_Store-Dateien auf Netzwerkvolumes anlegen";
 "Create .DS_Store files on USB volumes" = ".DS_Store-Dateien auf USB-Volumes anlegen";
@@ -143,9 +146,9 @@
 "Dock size" = "Dock-Größe";
 "Documents" = "Dokumente";
 "Double-click speed" = "Doppelklick-Intervall";
+"Double-tap with two fingers" = "Mit zwei Fingern doppeltippen";
 "Download new updates when available" = "Neue Updates bei Verfügbarkeit laden";
 "Drag a display to move it. Drag the menu bar to another display to make that the main display." = "Bewege ein Display, um es neu anzuordnen. Bewege die Menüleiste auf ein anderes Display, um es zum Hauptdisplay zu machen.";
-"Dragging" = "Bewegen";
 "Duplex" = "Duplex";
 "Enable Power Nap" = "Power Nap aktivieren";
 "Energy Saver" = "Energie sparen";
@@ -175,6 +178,7 @@
 "Floating thumbnail" = "Schwebende Miniatur";
 "Force Click" = "Force Click";
 "Force Click and haptic feedback" = "Force Click und haptisches Feedback";
+"Force Click with One Finger" = "Force Click mit einem Finger";
 "Format" = "Format";
 "Forward" = "Vorwärts";
 "Full" = "Voll";
@@ -183,6 +187,7 @@
 "Gatekeeper" = "Gatekeeper";
 "General" = "Allgemein";
 "Genie effect" = "Trichter-Effekt";
+"Gestures" = "Gesten";
 "Graphite" = "Graphit";
 "Gray" = "Grau";
 "Green" = "Grün";
@@ -246,6 +251,8 @@
 "Login Options" = "Anmeldeoptionen";
 "Login window" = "Anmeldefenster";
 "Long" = "Lang";
+"Look up" = "Nachschlagen";
+"Look up & data detectors" = "Nachschlagen & Datenerkennung";
 "Low Power Mode" = "Stromsparmodus";
 "MAC address" = "MAC-Adresse";
 "macOS uses the first connected service in this list. Drag to reorder, or select a service and use the arrows." = "macOS verwendet den ersten verbundenen Dienst in dieser Liste. Zum Ändern der Reihenfolge ziehen oder einen Dienst auswählen und die Pfeile verwenden.";
@@ -269,9 +276,11 @@
 "Mirror displays" = "Displays synchronisieren";
 "Mission Control" = "Mission Control";
 "Monitor" = "Monitor";
+"More Gestures" = "Weitere Gesten";
 "Mouse" = "Maus";
 "Move Down" = "Nach unten";
 "Move Up" = "Nach oben";
+"Move windows and select text with three fingers" = "Fenster bewegen und Text auswählen mit drei Fingern";
 "MTU" = "MTU";
 "Multicolor" = "Mehrfarbig";
 "Mute" = "Ton aus";
@@ -311,6 +320,7 @@
 "Picture placement" = "Bildanordnung";
 "Pictures" = "Bilder";
 "Pinch to zoom" = "Zoomen mit zwei Fingern";
+"Pinch with two fingers" = "Mit zwei Fingern auf- oder zuziehen";
 "Pink" = "Pink";
 "Play feedback when volume is changed" = "Beim Ändern der Lautstärke Ton abspielen";
 "Play user interface sound effects" = "Toneffekte der Benutzeroberfläche abspielen";
@@ -324,6 +334,7 @@
 "Power failure" = "Stromausfall";
 "Power Nap" = "Power Nap";
 "Power source" = "Stromquelle";
+"Press firmly for Quick Look, Look Up, and variable-speed media controls." = "Fest drücken für Übersicht, Nachschlagen und Mediensteuerung mit variabler Geschwindigkeit.";
 "Print & Scan" = "Drucken & Scannen";
 "Print queue" = "Druckwarteschlange";
 "Printers" = "Drucker";
@@ -334,6 +345,7 @@
 "Put Display to Sleep" = "Ruhezustand für Display";
 "Put hard disks to sleep when possible" = "Wenn möglich, Ruhezustand für Festplatten aktivieren";
 "Quick Note" = "Schnellnotiz";
+"Quiet Click" = "Leises Klicken";
 "Quit printer app" = "Drucker-App beenden";
 "Quit the printer application when its jobs finish" = "Drucker-App beenden, wenn alle Aufträge abgeschlossen sind";
 "Rebuild index" = "Index neu erstellen";
@@ -369,6 +381,7 @@
 "Scroll & Zoom" = "Scrollen und Zoomen";
 "Scroll bars" = "Rollbalken";
 "Scroll direction" = "Scrollrichtung";
+"Scroll left or right with two fingers" = "Mit zwei Fingern nach links oder rechts scrollen";
 "Scrolling speed" = "Scrollgeschwindigkeit";
 "Search" = "Suchen";
 "Search categories aren't implemented yet." = "Suchkategorien sind noch nicht umgesetzt.";
@@ -386,6 +399,7 @@
 "Services" = "Dienste";
 "Set date and time automatically" = "Datum und Uhrzeit automatisch einstellen";
 "Set Service Order…" = "Reihenfolge der Dienste festlegen …";
+"Settings" = "Einstellungen";
 "Shake mouse pointer to locate" = "Mauszeiger schütteln, um ihn zu finden";
 "Shared Folders" = "Geteilte Ordner";
 "Sharing" = "Freigaben";
@@ -394,6 +408,7 @@
 "Show all filename extensions" = "Alle Dateinamensuffixe einblenden";
 "Show AM/PM" = "AM/PM anzeigen";
 "Show date" = "Datum anzeigen";
+"Show Desktop" = "Schreibtisch einblenden";
 "Show floating thumbnail" = "Schwebende Miniatur anzeigen";
 "Show full path in window title" = "Vollständigen Pfad im Fenstertitel anzeigen";
 "Show hidden files" = "Versteckte Dateien anzeigen";
@@ -409,7 +424,6 @@
 "Show warning before changing an extension" = "Vor dem Ändern eines Suffixes nachfragen";
 "Sidebar icon size" = "Größe der Seitenleistensymbole";
 "Signed in" = "Angemeldet";
-"Silent clicking" = "Leises Klicken";
 "Silver" = "Silber";
 "Size" = "Größe";
 "Sleep" = "Ruhezustand";
@@ -418,7 +432,6 @@
 "Smart dashes" = "Intelligente Bindestriche";
 "Smart quotes" = "Intelligente Anführungszeichen";
 "Smart zoom" = "Intelligentes Zoomen";
-"Smart zoom with a two-finger double-tap" = "Intelligentes Zoomen durch Doppeltippen mit zwei Fingern";
 "SMB" = "SMB";
 "Software Update" = "Softwareupdate";
 "Solid color" = "Einfarbig";
@@ -430,6 +443,7 @@
 "Spaces" = "Spaces";
 "Speakers" = "Lautsprecher";
 "Spotlight" = "Spotlight";
+"Spread with thumb and three fingers" = "Daumen und drei Finger auseinanderziehen";
 "Spring-loaded folders and windows" = "Aufspringende Ordner und Fenster";
 "Spring-loading" = "Aufspringende Ordner";
 "SSH" = "SSH";
@@ -445,10 +459,18 @@
 "Stretch to Fill Screen" = "Auf Bildschirmgröße strecken";
 "Style" = "Stil";
 "Subnet mask" = "Teilnetzmaske";
+"Swipe between full-screen applications" = "Zwischen Apps im Vollbildmodus streichen";
+"Swipe between pages" = "Zwischen Seiten streichen";
+"Swipe down with three or four fingers" = "Mit drei oder vier Fingern nach unten streichen";
+"Swipe left from the right edge with two fingers" = "Mit zwei Fingern vom rechten Rand nach links streichen";
+"Swipe left or right with three or four fingers" = "Mit drei oder vier Fingern nach links oder rechts streichen";
+"Swipe up with three or four fingers" = "Mit drei oder vier Fingern nach oben streichen";
 "System" = "System";
 "System Integrity Protection" = "Systemintegritätsschutz";
 "System time" = "Systemzeit";
 "Tap to click" = "Klick durch Tippen";
+"Tap with one finger" = "Mit einem Finger tippen";
+"Tap with Three Fingers" = "Mit drei Fingern tippen";
 "Teal" = "Blaugrün";
 "Text" = "Text";
 "The display will go back to its previous settings in 15 seconds." = "Das Display kehrt in 15 Sekunden zu den vorherigen Einstellungen zurück.";
@@ -495,4 +517,4 @@
 "Wireless" = "Drahtlos";
 "Yellow" = "Gelb";
 "Your Mac is up to date" = "Dein Mac ist auf dem neuesten Stand";
-"Zoom in or out with a pinch" = "Ein- oder auszoomen";
+"Zoom in or out" = "Ein- oder auszoomen";
