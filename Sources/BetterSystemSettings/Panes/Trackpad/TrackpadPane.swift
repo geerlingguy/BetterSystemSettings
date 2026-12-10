@@ -5,8 +5,9 @@ extension Pane {
     static let trackpad = Pane(
         id: "trackpad", title: "Trackpad", symbol: "hand.point.up.left.fill", color: .mint, category: .hardware,
         searchTerms: [
-            "Tracking speed", "Tap to click", "Secondary click", "Click pressure", "Silent clicking", "Force Click",
+            "Tracking speed", "Tap to click", "Secondary click", "Click pressure", "Quiet Click", "Force Click", "Look up",
             "Scroll direction", "Natural scrolling", "Pinch to zoom", "Smart zoom", "Rotate", "Three finger drag",
+            "Gestures", "Swipe between pages", "Notification Center", "Mission Control", "App Exposé", "Show Desktop",
         ],
         content: { AnyView(TrackpadPane()) }
     )
@@ -15,56 +16,240 @@ extension Pane {
 struct TrackpadPane: View {
     // Bumped after each write so the form re-reads the preferences.
     @State private var refresh = 0
+    @State private var tab = 0
+    // The row under the pointer picks which gesture the preview plays.
+    @State private var hovered: TrackpadGesture?
 
     // Built-in and Bluetooth trackpads keep the same keys in separate domains.
     private static let domains = ["com.apple.AppleMultitouchTrackpad", "com.apple.driver.AppleBluetoothMultitouch.trackpad"]
+    private static let defaults: [TrackpadGesture] = [.point, .scroll, .swipeApps]
+    private let dock = "com.apple.dock"
 
     var body: some View {
         let _ = refresh
         Form {
-            Section("Point & Click") {
-                StepSlider(title: tr("Tracking speed"), value: trackingSpeed, stops: InputSettings.trackingStops, low: tr("Slow"), high: tr("Fast"))
-                Toggle("Tap to click", isOn: flag("Clicking", false) {
-                    Defaults.set($0 ? 1 : 0, "com.apple.mouse.tapBehavior", Defaults.global)
-                })
-                Picker("Secondary click", selection: secondaryClick) {
-                    Text("Off").tag(0)
-                    Text("Click with two fingers").tag(1)
-                    Text("Click in bottom right corner").tag(2)
-                    Text("Click in bottom left corner").tag(3)
-                }
-                Picker("Click pressure", selection: clickPressure) {
-                    Text("Light click").tag(0)
-                    Text("Medium").tag(1)
-                    Text("Firm").tag(2)
-                }
-                Toggle("Silent clicking", isOn: silentClicking)
-                Toggle("Force Click and haptic feedback", isOn: flag("ForceSuppressed", false).inverted)
-            }
-            Section("Scroll & Zoom") {
-                Toggle("Natural scrolling", isOn: Binding(
-                    get: { InputSettings.naturalScrolling },
-                    set: {
-                        InputSettings.setNaturalScrolling($0)
-                        refresh += 1
+            Section {
+                VStack(spacing: 12) {
+                    TrackpadPreview(gesture: hovered ?? Self.defaults[tab]).frame(height: 150)
+                    Picker("Settings", selection: $tab) {
+                        Text("Point & Click").tag(0)
+                        Text("Scroll & Zoom").tag(1)
+                        Text("More Gestures").tag(2)
                     }
-                ))
-                Toggle("Zoom in or out with a pinch", isOn: flag("TrackpadPinch", true))
-                Toggle("Smart zoom with a two-finger double-tap", isOn: flag("TrackpadTwoFingerDoubleTapGesture", true))
-                Toggle("Rotate with two fingers", isOn: flag("TrackpadRotate", true))
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .onChange(of: tab) { hovered = nil }
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
             }
-            Section("Dragging") {
-                Toggle("Three finger drag", isOn: flag("TrackpadThreeFingerDrag", false) {
-                    // Three-finger swipes conflict with dragging, so they turn off with it.
-                    if $0 {
-                        write(0, "TrackpadThreeFingerHorizSwipeGesture")
-                        write(0, "TrackpadThreeFingerVertSwipeGesture")
-                    }
-                })
+            Section {
+                switch tab {
+                case 0: pointAndClick
+                case 1: scrollAndZoom
+                default: moreGestures
+                }
             }
         }
         .formStyle(.grouped)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh += 1 }
+    }
+
+    @ViewBuilder
+    private var pointAndClick: some View {
+        row(.point) {
+            StepSlider(title: tr("Tracking speed"), value: trackingSpeed, stops: InputSettings.trackingStops, low: tr("Slow"), high: tr("Fast"))
+        }
+        row(.click) {
+            StepSlider(title: tr("Click"), value: clickPressure, stops: [0, 1, 2], low: tr("Light click"), high: tr("Firm"))
+        }
+        row(.click) { Toggle("Quiet Click", isOn: quietClick) }
+        row(.click) {
+            Toggle(isOn: flag("ForceSuppressed", false).inverted) {
+                Text("Force Click and haptic feedback")
+                Text("Press firmly for Quick Look, Look Up, and variable-speed media controls.")
+            }
+        }
+        row(.lookUp) {
+            Picker("Look up & data detectors", selection: lookUp) {
+                Text("Off").tag(0)
+                Text("Force Click with One Finger").tag(1)
+                Text("Tap with Three Fingers").tag(2)
+            }
+        }
+        row(.secondaryClick) {
+            Picker("Secondary click", selection: secondaryClick) {
+                Text("Off").tag(0)
+                Text("Click with two fingers").tag(1)
+                Text("Click in bottom right corner").tag(2)
+                Text("Click in bottom left corner").tag(3)
+            }
+        }
+        row(.tap) {
+            Toggle(isOn: flag("Clicking", false) {
+                Defaults.set($0 ? 1 : 0, "com.apple.mouse.tapBehavior", Defaults.global)
+            }) {
+                Text("Tap to click")
+                Text("Tap with one finger")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var scrollAndZoom: some View {
+        row(.scroll) {
+            Toggle(isOn: Binding(
+                get: { InputSettings.naturalScrolling },
+                set: {
+                    InputSettings.setNaturalScrolling($0)
+                    refresh += 1
+                }
+            )) {
+                Text("Natural scrolling")
+                Text("Content tracks finger movement")
+            }
+        }
+        row(.zoom) {
+            Toggle(isOn: flag("TrackpadPinch", true)) {
+                Text("Zoom in or out")
+                Text("Pinch with two fingers")
+            }
+        }
+        row(.smartZoom) {
+            Toggle(isOn: flag("TrackpadTwoFingerDoubleTapGesture", true)) {
+                Text("Smart zoom")
+                Text("Double-tap with two fingers")
+            }
+        }
+        row(.rotate) {
+            Toggle(isOn: flag("TrackpadRotate", true)) {
+                Text("Rotate")
+                Text("Rotate with two fingers")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var moreGestures: some View {
+        row(.swipePages) {
+            Toggle(isOn: Defaults.binding("AppleEnableSwipeNavigateWithScrolls", Defaults.global, default: true) { refresh += 1 }) {
+                Text("Swipe between pages")
+                Text("Scroll left or right with two fingers")
+            }
+        }
+        row(.swipeApps) {
+            Toggle(isOn: swipe("Horiz")) {
+                Text("Swipe between full-screen applications")
+                Text("Swipe left or right with three or four fingers")
+            }
+        }
+        row(.notificationCenter) {
+            Toggle(isOn: Binding(
+                get: { Defaults.value("TrackpadTwoFingerFromRightEdgeSwipeGesture", Self.domains[0], default: 3) != 0 },
+                set: {
+                    write($0 ? 3 : 0, "TrackpadTwoFingerFromRightEdgeSwipeGesture")
+                    changed()
+                }
+            )) {
+                Text("Notification Center")
+                Text("Swipe left from the right edge with two fingers")
+            }
+        }
+        row(.missionControl) {
+            Toggle(isOn: dockGesture("showMissionControlGestureEnabled", true)) {
+                Text("Mission Control")
+                Text("Swipe up with three or four fingers")
+            }
+        }
+        row(.appExpose) {
+            Toggle(isOn: dockGesture("showAppExposeGestureEnabled", false)) {
+                Text("App Exposé")
+                Text("Swipe down with three or four fingers")
+            }
+        }
+        row(.showDesktop) {
+            Toggle(isOn: dockGesture("showDesktopGestureEnabled", true)) {
+                Text("Show Desktop")
+                Text("Spread with thumb and three fingers")
+            }
+        }
+        row(.drag) {
+            Toggle(isOn: flag("TrackpadThreeFingerDrag", false) {
+                // Three-finger swipes conflict with dragging, so they move to four fingers.
+                if $0 {
+                    write(0, "TrackpadThreeFingerHorizSwipeGesture")
+                    write(0, "TrackpadThreeFingerVertSwipeGesture")
+                }
+            }) {
+                Text("Three finger drag")
+                Text("Move windows and select text with three fingers")
+            }
+        }
+    }
+
+    // Plays the row's gesture in the preview while the pointer is over it.
+    private func row<Content: View>(_ gesture: TrackpadGesture, @ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onHover { inside in
+                if inside { hovered = gesture } else if hovered == gesture { hovered = nil }
+            }
+    }
+
+    // 0 off, 1 Force Click, 2 three-finger tap.
+    private var lookUp: Binding<Int> {
+        Binding(
+            get: {
+                if Defaults.value("TrackpadThreeFingerTapGesture", Self.domains[0], default: 0) == 2 { return 2 }
+                return Defaults.value("com.apple.trackpad.forceClick", Defaults.global, default: true) ? 1 : 0
+            },
+            set: {
+                write($0 == 2 ? 2 : 0, "TrackpadThreeFingerTapGesture")
+                Defaults.set($0 == 1, "com.apple.trackpad.forceClick", Defaults.global)
+                changed()
+            }
+        )
+    }
+
+    // Three- and four-finger swipes on one axis; three fingers stay free while they drag.
+    private func swipe(_ axis: String) -> Binding<Bool> {
+        Binding(
+            get: {
+                Defaults.value("TrackpadThreeFinger\(axis)SwipeGesture", Self.domains[0], default: 2) == 2
+                    || Defaults.value("TrackpadFourFinger\(axis)SwipeGesture", Self.domains[0], default: 2) == 2
+            },
+            set: {
+                setSwipe(axis, $0)
+                changed()
+            }
+        )
+    }
+
+    private func setSwipe(_ axis: String, _ on: Bool) {
+        let dragging = Defaults.value("TrackpadThreeFingerDrag", Self.domains[0], default: false)
+        write(on && !dragging ? 2 : 0, "TrackpadThreeFinger\(axis)SwipeGesture")
+        write(on ? 2 : 0, "TrackpadFourFinger\(axis)SwipeGesture")
+    }
+
+    // Gestures the Dock handles; it only reads them at launch.
+    private func dockGesture(_ key: String, _ fallback: Bool) -> Binding<Bool> {
+        Binding(
+            get: { Defaults.value(key, dock, default: fallback) },
+            set: {
+                Defaults.set($0, key, dock)
+                if key == "showDesktopGestureEnabled" {
+                    write($0 ? 2 : 0, "TrackpadFourFingerPinchGesture")
+                    write($0 ? 2 : 0, "TrackpadFiveFingerPinchGesture")
+                } else {
+                    let vertical = Defaults.value("showMissionControlGestureEnabled", dock, default: true)
+                        || Defaults.value("showAppExposeGestureEnabled", dock, default: false)
+                    setSwipe("Vert", vertical)
+                }
+                Shell.run("/usr/bin/killall", "Dock")
+                changed()
+            }
+        )
     }
 
     private var trackingSpeed: Binding<Double> {
@@ -78,12 +263,12 @@ struct TrackpadPane: View {
         )
     }
 
-    private var clickPressure: Binding<Int> {
+    private var clickPressure: Binding<Double> {
         Binding(
-            get: { Defaults.value("FirstClickThreshold", Self.domains[0], default: 1) },
+            get: { Double(Defaults.value("FirstClickThreshold", Self.domains[0], default: 1)) },
             set: {
-                write($0, "FirstClickThreshold")
-                write($0, "SecondClickThreshold")
+                write(Int($0), "FirstClickThreshold")
+                write(Int($0), "SecondClickThreshold")
                 changed()
             }
         )
@@ -109,7 +294,7 @@ struct TrackpadPane: View {
     }
 
     // Strength 0 clicks without sound, 1 is the normal click.
-    private var silentClicking: Binding<Bool> {
+    private var quietClick: Binding<Bool> {
         Binding(
             get: { Defaults.value("ActuationStrength", Self.domains[0], default: 1) == 0 },
             set: {
