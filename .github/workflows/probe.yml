@@ -1,0 +1,59 @@
+name: probe
+on:
+  push:
+    branches: [clt27-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tools
+        run: |
+          sw_vers; ls -l /Library/Developer/CommandLineTools/SDKs
+          pkgutil --pkg-info=com.apple.pkg.CLTools_Executables
+          DEVELOPER_DIR=/Library/Developer/CommandLineTools swift --version
+          ls /Library/Developer/CommandLineTools/usr/lib/swift/host/plugins || true
+      - name: Command Line Tools, unchanged
+        continue-on-error: true
+        env: {DEVELOPER_DIR: /Library/Developer/CommandLineTools}
+        run: time ./scripts/build-app.sh 2>&1 | grep -E 'error|Compiling|Built|warning: unre' | sort | uniq -c | sort -rn | head -20; exit ${PIPESTATUS[0]}
+      - name: Command Line Tools, typealias State
+        continue-on-error: true
+        env: {DEVELOPER_DIR: /Library/Developer/CommandLineTools}
+        run: |
+          rm -rf .build build
+          printf 'import SwiftUI\n\ntypealias State = SwiftUI.State\n' > Sources/BetterSystemSettings/Helpers/State.swift
+          time ./scripts/build-app.sh 2>&1 | tail -30; r=${PIPESTATUS[0]}
+          rm Sources/BetterSystemSettings/Helpers/State.swift; exit $r
+      - name: Command Line Tools, typealias ViewState
+        continue-on-error: true
+        env: {DEVELOPER_DIR: /Library/Developer/CommandLineTools}
+        run: |
+          rm -rf .build build
+          grep -rl '@State' Sources | xargs sed -i '' 's/@State /@ViewState /'
+          printf 'import SwiftUI\n\ntypealias ViewState = SwiftUI.State\n' > Sources/BetterSystemSettings/Helpers/ViewState.swift
+          time ./scripts/build-app.sh 2>&1 | tail -30; r=${PIPESTATUS[0]}
+          rm Sources/BetterSystemSettings/Helpers/ViewState.swift; git checkout Sources; exit $r
+      - name: Command Line Tools, macOS 26 SDK
+        continue-on-error: true
+        env: {DEVELOPER_DIR: /Library/Developer/CommandLineTools}
+        run: |
+          rm -rf .build build
+          s=$(ls -d /Library/Developer/CommandLineTools/SDKs/MacOSX26*.sdk | tail -1); echo "$s"
+          SDKROOT="$s" ./scripts/build-app.sh 2>&1 | tail -30; exit ${PIPESTATUS[0]}
+      - name: Xcode 27.3
+        continue-on-error: true
+        env: {DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer}
+        run: |
+          rm -rf .build build
+          time ./scripts/build-app.sh 2>&1 | tail -30; exit ${PIPESTATUS[0]}
+      - name: Open
+        if: always()
+        run: |
+          open build/BetterSystemSettings.app; sleep 15; screencapture -x shot.png; pgrep -l BetterSystem
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: shot, path: shot.png}
