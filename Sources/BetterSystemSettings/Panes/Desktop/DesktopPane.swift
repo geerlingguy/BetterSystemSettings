@@ -202,6 +202,16 @@ struct Thumbnail: View {
 
     private static let cache = NSCache<NSURL, NSImage>()
 
+    // macOS keeps a small copy of each of its own pictures. The originals are 6016 pixels wide and take about a second
+    // each to decode without a hardware video decoder, for example in a virtual machine.
+    nonisolated private static func preview(of url: URL) -> URL? {
+        let picture = url.resolvingSymlinksInPath()
+        let folder = picture.deletingLastPathComponent()
+        guard folder.path == "/System/Library/Desktop Pictures" else { return nil }
+        let preview = folder.appendingPathComponent(".thumbnails").appendingPathComponent(picture.lastPathComponent)
+        return FileManager.default.fileExists(atPath: preview.path) ? preview : nil
+    }
+
     // nonisolated keeps the decode off the main thread.
     nonisolated private static func load(_ url: URL?) -> NSImage? {
         guard let url else { return nil }
@@ -211,7 +221,7 @@ struct Thumbnail: View {
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceThumbnailMaxPixelSize: 320,
         ] as CFDictionary
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+        guard let source = CGImageSourceCreateWithURL((preview(of: url) ?? url) as CFURL, nil),
               let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { return nil }
         let image = NSImage(cgImage: thumbnail, size: .zero)
         cache.setObject(image, forKey: url as NSURL)
