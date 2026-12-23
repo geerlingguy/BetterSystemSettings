@@ -10,6 +10,5 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: ls -laR "/System/Library/Desktop Pictures" | head -120
       - run: swiftc -O .github/thumb.swift -o /tmp/thumb && /tmp/thumb
-      - run: for s in 'en0'; do networksetup -listallnetworkservices; networksetup -listallnetworkservices | tail +2 | while read -r n; do echo "== $n"; networksetup -getinfo "$n"; done; done
+      - run: ls -la "/System/Library/Desktop Pictures/.wallpapers" /System/Library/CoreServices/Default*
