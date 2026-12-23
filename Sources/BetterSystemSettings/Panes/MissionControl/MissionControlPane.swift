@@ -11,7 +11,7 @@ extension Pane {
 
 struct MissionControlPane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
 
     private let dock = "com.apple.dock"
     private let spaces = "com.apple.spaces"

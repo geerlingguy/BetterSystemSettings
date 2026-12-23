@@ -14,12 +14,12 @@ extension Pane {
 
 struct DateTimePane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
-    @State private var settings = TimeSettings()
-    @State private var saved = TimeSettings()
-    @State private var message = ""
-    @State private var checks: [ClockCheck] = []
-    @State private var checking = false
+    @ViewState private var refresh = 0
+    @ViewState private var settings = TimeSettings()
+    @ViewState private var saved = TimeSettings()
+    @ViewState private var message = ""
+    @ViewState private var checks: [ClockCheck] = []
+    @ViewState private var checking = false
 
     private let clock = "com.apple.menuextra.clock"
 

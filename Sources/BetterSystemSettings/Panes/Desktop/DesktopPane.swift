@@ -13,8 +13,8 @@ extension Pane {
 
 struct DesktopPane: View {
     // Bumped after each change so the form re-reads the current picture.
-    @State private var refresh = 0
-    @State private var customColor = Color.gray
+    @ViewState private var refresh = 0
+    @ViewState private var customColor = Color.gray
 
     private static let pictures = ((try? FileManager.default.contentsOfDirectory(
         at: URL(fileURLWithPath: "/System/Library/Desktop Pictures"),
@@ -183,7 +183,7 @@ enum Desktop {
 struct Thumbnail: View {
     let url: URL?
     let width: CGFloat
-    @State private var image: NSImage?
+    @ViewState private var image: NSImage?
 
     var body: some View {
         ZStack {

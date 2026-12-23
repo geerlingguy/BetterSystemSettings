@@ -5,9 +5,9 @@ struct ArrangementView: View {
     let displays: [Display.Info]
     let changed: () -> Void
 
-    @State private var drag: (id: CGDirectDisplayID, offset: CGSize)?
+    @ViewState private var drag: (id: CGDirectDisplayID, offset: CGSize)?
     // How far the menu bar strip has been dragged off the main display.
-    @State private var menuBar = CGSize.zero
+    @ViewState private var menuBar = CGSize.zero
 
     private static let space = "arrangement"
 

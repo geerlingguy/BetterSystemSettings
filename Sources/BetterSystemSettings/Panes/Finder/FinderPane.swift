@@ -16,7 +16,7 @@ extension Pane {
 
 struct FinderPane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
     private let finder = "com.apple.finder"
     private let services = "com.apple.desktopservices"
     private static let library = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library")

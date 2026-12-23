@@ -15,17 +15,17 @@ extension Pane {
 struct DockPane: View {
     private let domain = "com.apple.dock"
 
-    @State private var size = 48.0
-    @State private var magnify = false
-    @State private var magnifiedSize = 64.0
-    @State private var position = "bottom"
-    @State private var minimizeEffect = "genie"
-    @State private var minimizeIntoIcon = false
-    @State private var animateOpening = true
-    @State private var autohide = false
-    @State private var showIndicators = true
-    @State private var showRecents = true
-    @State private var dimHidden = false
+    @ViewState private var size = 48.0
+    @ViewState private var magnify = false
+    @ViewState private var magnifiedSize = 64.0
+    @ViewState private var position = "bottom"
+    @ViewState private var minimizeEffect = "genie"
+    @ViewState private var minimizeIntoIcon = false
+    @ViewState private var animateOpening = true
+    @ViewState private var autohide = false
+    @ViewState private var showIndicators = true
+    @ViewState private var showRecents = true
+    @ViewState private var dimHidden = false
 
     var body: some View {
         Form {

@@ -13,10 +13,10 @@ extension Pane {
 
 struct EnergySaverPane: View {
     // Each power source's settings as `pmset` reports them.
-    @State private var profiles: [(name: String, settings: [String: Int])] = []
-    @State private var selected = ""
+    @ViewState private var profiles: [(name: String, settings: [String: Int])] = []
+    @ViewState private var selected = ""
     // Unapplied changes, by power source.
-    @State private var edits: [String: [String: Int]] = [:]
+    @ViewState private var edits: [String: [String: Int]] = [:]
 
     private static let flags = ["AC Power": "-c", "Battery Power": "-b", "UPS Power": "-u"]
     private static let titles = ["AC Power": tr("Power Adapter"), "Battery Power": tr("Battery"), "UPS Power": tr("UPS")]

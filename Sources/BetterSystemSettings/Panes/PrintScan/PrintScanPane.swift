@@ -10,8 +10,8 @@ extension Pane {
 }
 
 struct PrintScanPane: View {
-    @State private var printers: [Printer] = []
-    @State private var defaultPrinter = ""
+    @ViewState private var printers: [Printer] = []
+    @ViewState private var defaultPrinter = ""
 
     var body: some View {
         Form {

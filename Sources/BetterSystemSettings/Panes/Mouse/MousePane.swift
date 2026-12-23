@@ -11,7 +11,7 @@ extension Pane {
 
 struct MousePane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
 
     private static let scrollStops = [0, 0.125, 0.215, 0.3125, 0.5, 0.75, 1, 1.7]
     // Seconds allowed between clicks, slowest first.

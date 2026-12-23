@@ -9,9 +9,9 @@ extension Pane {
 }
 
 struct UsersPane: View {
-    @State private var users: [UserAccount] = []
-    @State private var settings = LoginSettings()
-    @State private var saved = LoginSettings()
+    @ViewState private var users: [UserAccount] = []
+    @ViewState private var settings = LoginSettings()
+    @ViewState private var saved = LoginSettings()
 
     var body: some View {
         Form {

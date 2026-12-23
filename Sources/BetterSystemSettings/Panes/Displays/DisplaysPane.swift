@@ -14,11 +14,11 @@ extension Pane {
 
 struct DisplaysPane: View {
     // Bumped after each change so the form re-reads the displays.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
     // Modes to go back to if a change isn't kept.
-    @State private var pending: [CGDirectDisplayID: CGDisplayMode] = [:]
+    @ViewState private var pending: [CGDirectDisplayID: CGDisplayMode] = [:]
     // Bumped on each mode change to restart the revert timer.
-    @State private var countdown = 0
+    @ViewState private var countdown = 0
 
     var body: some View {
         let _ = refresh

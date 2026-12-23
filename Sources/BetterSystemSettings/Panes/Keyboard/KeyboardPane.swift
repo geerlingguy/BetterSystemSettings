@@ -14,7 +14,7 @@ extension Pane {
 
 struct KeyboardPane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
 
     // Stored values for each slider stop, in 15 ms units.
     private static let repeatRates = [120, 90, 60, 30, 12, 6, 2]

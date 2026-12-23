@@ -9,7 +9,7 @@ extension Pane {
 }
 
 struct BluetoothPane: View {
-    @State private var report: Bluetooth.Report?
+    @ViewState private var report: Bluetooth.Report?
 
     var body: some View {
         Form {

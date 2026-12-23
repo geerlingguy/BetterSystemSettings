@@ -2,14 +2,14 @@ import AppKit
 import SwiftUI
 
 struct ContentView: View {
-    @State private var path: [String] = []
+    @ViewState private var path: [String] = []
     // Visited places in order; nil is the icon grid.
-    @State private var history: [String?] = [nil]
-    @State private var position = 0
-    @State private var query = ""
+    @ViewState private var history: [String?] = [nil]
+    @ViewState private var position = 0
+    @ViewState private var query = ""
     // The match Return opens; Tab and the arrow keys move it.
-    @State private var selection: String?
-    @State private var fitted = false
+    @ViewState private var selection: String?
+    @ViewState private var fitted = false
 
     var body: some View {
         NavigationStack(path: $path) {

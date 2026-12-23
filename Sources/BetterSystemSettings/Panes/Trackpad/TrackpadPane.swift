@@ -15,10 +15,10 @@ extension Pane {
 
 struct TrackpadPane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
-    @State private var tab = 0
+    @ViewState private var refresh = 0
+    @ViewState private var tab = 0
     // The row under the pointer picks which gesture the preview plays.
-    @State private var hovered: TrackpadGesture?
+    @ViewState private var hovered: TrackpadGesture?
 
     // Built-in and Bluetooth trackpads keep the same keys in separate domains.
     private static let domains = ["com.apple.AppleMultitouchTrackpad", "com.apple.driver.AppleBluetoothMultitouch.trackpad"]
