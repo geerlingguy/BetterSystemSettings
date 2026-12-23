@@ -182,11 +182,13 @@ struct NetworkPane: View {
         let ipv4 = [settings.address, settings.mask, settings.router]
         let dns = settings.dns.commaSeparated
         let search = settings.search.commaSeparated
-        guard (dns + search).allSatisfy(\.isHostLike), !settings.manual || ipv4.allSatisfy(\.isHostLike) else {
+        let setsIPv4 = settings.manual && (!saved.manual || ipv4 != [saved.address, saved.mask, saved.router])
+        // Checks the addresses only when they changed, so a network without a router can still get new DNS servers.
+        guard (dns + search).allSatisfy(\.isHostLike), !setsIPv4 || ipv4.allSatisfy(\.isHostLike) else {
             message = tr("Addresses can only contain letters, numbers, dots, colons, and hyphens.")
             return
         }
-        if settings.manual, settings.manual != saved.manual || ipv4 != [saved.address, saved.mask, saved.router] {
+        if setsIPv4 {
             Network.set("-setmanual", service.name, ipv4)
         } else if !settings.manual, saved.manual {
             Network.set("-setdhcp", service.name, [])
@@ -278,7 +280,8 @@ struct NetworkSettings: Equatable {
         settings.manual = info.hasPrefix("Manual")
         for line in info.split(separator: "\n") {
             let parts = line.split(separator: ":", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
-            guard parts.count == 2 else { continue }
+            // networksetup prints "(null)" for a value that isn't set, such as the router on a network without one.
+            guard parts.count == 2, parts[1] != "(null)" else { continue }
             switch parts[0] {
             case "IP address": settings.address = parts[1]
             case "Subnet mask": settings.mask = parts[1]
