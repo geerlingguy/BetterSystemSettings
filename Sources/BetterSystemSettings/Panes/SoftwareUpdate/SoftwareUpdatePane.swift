@@ -9,9 +9,9 @@ extension Pane {
 }
 
 struct SoftwareUpdatePane: View {
-    @State private var settings = UpdateSettings()
-    @State private var saved = UpdateSettings()
-    @State private var checking = false
+    @ViewState private var settings = UpdateSettings()
+    @ViewState private var saved = UpdateSettings()
+    @ViewState private var checking = false
 
     var body: some View {
         Form {

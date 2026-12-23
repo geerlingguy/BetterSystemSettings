@@ -9,7 +9,7 @@ extension Pane {
 }
 
 struct PrivacySecurityPane: View {
-    @State private var statuses: [(name: String, value: String)] = []
+    @ViewState private var statuses: [(name: String, value: String)] = []
 
     // Each tool's output contains one of these words when the feature is on.
     private static let checks: [(name: String, path: String, arguments: [String], on: String)] = [

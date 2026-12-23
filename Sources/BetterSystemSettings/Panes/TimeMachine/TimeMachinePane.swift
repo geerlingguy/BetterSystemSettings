@@ -9,9 +9,9 @@ extension Pane {
 }
 
 struct TimeMachinePane: View {
-    @State private var automatic = false
-    @State private var running = false
-    @State private var destinations: [(name: String, detail: String)] = []
+    @ViewState private var automatic = false
+    @ViewState private var running = false
+    @ViewState private var destinations: [(name: String, detail: String)] = []
     private let timer = Timer.publish(every: 3, on: .main, in: .common).autoconnect()
 
     var body: some View {

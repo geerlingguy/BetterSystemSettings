@@ -77,6 +77,8 @@ The app follows the system language. English is built in; other languages live i
 
 Panes read live system state every time they appear and never cache it.
 
+Use `@ViewState` instead of `@State` in views. In the macOS 27 SDK, `@State` needs a compiler plugin that only Xcode has, and the build with the Command Line Tools fails (see `Helpers/ViewState.swift`).
+
 ## License
 
 MIT.

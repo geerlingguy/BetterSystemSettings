@@ -11,7 +11,7 @@ extension Pane {
 
 struct ScreenshotsPane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
 
     private let domain = "com.apple.screencapture"
     private static let formats = [("PNG", "png"), ("JPEG", "jpg"), ("HEIC", "heic"), ("TIFF", "tiff"), ("PDF", "pdf"), ("GIF", "gif"), ("BMP", "bmp")]

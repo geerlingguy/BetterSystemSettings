@@ -68,3 +68,13 @@ jobs:
         run: gh release create "$GITHUB_REF_NAME" BetterSystemSettings.zip --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # The README says the Command Line Tools are enough; Xcode's own SwiftUI macros would hide it when they aren't.
+  command-line-tools:
+    if: github.event_name == 'pull_request'
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/build-app.sh
+        env:
+          DEVELOPER_DIR: /Library/Developer/CommandLineTools

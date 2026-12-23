@@ -13,13 +13,13 @@ extension Pane {
 }
 
 struct NetworkPane: View {
-    @State private var services: [NetworkService] = []
-    @State private var selected = ""
-    @State private var settings = NetworkSettings()
-    @State private var saved = NetworkSettings()
-    @State private var message = ""
-    @State private var ordering = false
-    @State private var deleting = false
+    @ViewState private var services: [NetworkService] = []
+    @ViewState private var selected = ""
+    @ViewState private var settings = NetworkSettings()
+    @ViewState private var saved = NetworkSettings()
+    @ViewState private var message = ""
+    @ViewState private var ordering = false
+    @ViewState private var deleting = false
 
     private var service: NetworkService? { services.first { $0.name == selected } }
 
@@ -202,9 +202,9 @@ struct NetworkPane: View {
 
 // Reorders services by dragging or with the arrow buttons.
 struct ServiceOrderSheet: View {
-    @State var names: [String]
+    @ViewState var names: [String]
     let onSave: ([String]) -> Void
-    @State private var selected: String?
+    @ViewState private var selected: String?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

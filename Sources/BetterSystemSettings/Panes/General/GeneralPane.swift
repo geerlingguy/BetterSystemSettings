@@ -15,7 +15,7 @@ extension Pane {
 
 struct GeneralPane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
 
     private struct Accent {
         let name: String

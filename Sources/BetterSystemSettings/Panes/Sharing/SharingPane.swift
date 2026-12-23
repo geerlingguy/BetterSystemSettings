@@ -11,9 +11,9 @@ extension Pane {
 }
 
 struct SharingPane: View {
-    @State private var settings = SharingSettings()
-    @State private var saved = SharingSettings()
-    @State private var message = ""
+    @ViewState private var settings = SharingSettings()
+    @ViewState private var saved = SharingSettings()
+    @ViewState private var message = ""
 
     var body: some View {
         Form {

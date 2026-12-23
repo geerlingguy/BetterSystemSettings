@@ -14,7 +14,7 @@ extension Pane {
 
 struct SoundPane: View {
     // Bumped every second and after each write so the form re-reads the devices.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     private static let soundsFolder = "/System/Library/Sounds"

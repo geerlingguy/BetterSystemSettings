@@ -10,8 +10,8 @@ extension Pane {
 
 struct SpotlightPane: View {
     // Whether each volume is indexed, as `mdutil` reports it.
-    @State private var saved: [String: Bool] = [:]
-    @State private var edits: [String: Bool] = [:]
+    @ViewState private var saved: [String: Bool] = [:]
+    @ViewState private var edits: [String: Bool] = [:]
 
     var body: some View {
         Form {

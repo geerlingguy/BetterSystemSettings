@@ -14,7 +14,7 @@ extension Pane {
 
 struct AccessibilityPane: View {
     // Bumped after each write so the form re-reads the preferences.
-    @State private var refresh = 0
+    @ViewState private var refresh = 0
 
     private let domain = "com.apple.universalaccess"
 
